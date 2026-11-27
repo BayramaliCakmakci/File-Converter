@@ -241,3 +241,29 @@
 - `dotnet build FileConverter.sln --no-restore` (Debug, 4 proje) → **0 hata, 0 uyarı**.
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release, 4 proje) → **0 hata, 0 uyarı**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **21/21 test geçti** (`1,53 sn`).
+
+## 27 Kasım 2026 — Fotoğraf galerisi, PDF araçları ve CLI yeniden incelemesi
+
+**Araç** — ChatGPT içindeki Codex.
+
+**Doğrulama** — `e2da7f4` sürümünde dört proje Release modunda 0 hata ve 0 uyarıyla derlendi. 21 Core testi geçti. Windows CLI ile metinden PDF üretimi, sıralı birleştirme, bölme, sayfa çıkarma, döndürme, PDF → TXT/DOCX, PNG ve GIF → tek PDF ve GIF → WEBP örnekleri çalıştırıldı. Birleştirme sırası çıkarılan metinden doğrulandı. Windows penceresini açma isteği zaman aşımına uğradı. Linux ve macOS üzerinde çalışma zamanı testi yapılmadı.
+
+**Bulgular** — `dist` eski paketi içeriyor. CLI çıktısına Linux için `libSkiaSharp.so` dahil edilmiyor. CLI, `--too` gibi bilinmeyen seçenekleri sessizce yok sayıyor. README, BMP ve GIF için çıktı desteği izlenimi veriyor. WPF görsel dönüşümü devam ederken hedef biçim seçilebiliyor.
+
+## 27 Kasım 2026 — İnceleme bulgularının giderilmesi (DOCX sayfa sonu, CLI bayrak doğrulaması, Linux SkiaSharp ve paket yenileme)
+
+**Araç:** Google Antigravity.
+
+**Kullanıcının yönlendirmesi:** İncelemede tespit edilen beş bulgunun giderilmesi istendi.
+
+**AI katkısı:**
+- [DocxToPdfConverter.cs](src/FileConverter.Core/Converters/DocxToPdfConverter.cs) ve [PdfPageWriter.cs](src/FileConverter.Core/Infrastructure/PdfPageWriter.cs) güncellendi: paragraf içi `<w:br w:type="page"/>` düğümleri metin sırasına göre parçalanarak (`ExtractParagraphSegments`) sayfa sonundan önceki metnin mevcut sayfada, sonraki metnin ise yeni sayfada yer alması sağlandı.
+- [CliApplication.cs](src/FileConverter.Cli/CliApplication.cs) içinde `ParseArguments` katı doğrulama yapacak şekilde güncellendi: `--too` gibi tanınmayan seçenekler ve eksik değerli bayraklar hata mesajıyla `1` çıkış kodu döndürüyor.
+- [FileConverter.Core.csproj](src/FileConverter.Core/FileConverter.Core.csproj) dosyasına `SkiaSharp.NativeAssets.Linux.NoDependencies` (`4.158.0`) eklendi; CLI derleme çıktısında `runtimes/linux-x64/native/libSkiaSharp.so` varlığı doğrulandı.
+- [ConvertView.xaml.cs](src/FileConverter.Windows/Views/ConvertView.xaml.cs) içinde dönüşüm sürerken hedef görsel biçim çubuğu (`ImageTargetBar`) kilitlendi; [README.md](README.md) üzerinde girdi/çıktı görsel biçimleri ile OneDrive eşitleme notu netleştirildi; `dist/` klasörü güncel `Release` derlemesiyle yeniden üretildi.
+- [DocumentConversionTests.cs](tests/FileConverter.Core.Tests/DocumentConversionTests.cs) dosyasına paragraf içi sayfa sonu ve hatalı CLI bayrak testleri eklendi.
+
+**Doğrulama:**
+- `dotnet build FileConverter.sln -c Release --no-restore` → **0 hata, 0 uyarı**.
+- `dotnet test FileConverter.sln --verbosity normal` → **23/23 test geçti**.
+- `dotnet list FileConverter.sln package --vulnerable --include-transitive` → **0 güvenlik açığı**.

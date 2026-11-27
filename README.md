@@ -6,10 +6,10 @@ A privacy-first, local document and image conversion suite written in C# (.NET 1
 
 - **Document → PDF:** Convert `.docx`, `.pptx` (coordinate-based slide renderer with themes, shapes, images, tables, charts, and SmartArt), `.txt`, `.md`, and images to PDF.
 - **Photos → Single PDF Editor:** Interactive gallery with thumbnail previews (including WEBP), drag-and-drop card reordering, natural name/date sorting, per-page 90° rotation, custom filename, and A4 Portrait / A4 Landscape / Original Size layouts.
-- **Image Format Converter:** Convert between `PNG`, `JPG`, `WEBP`, `BMP`, and `GIF` with automatic EXIF orientation handling.
+- **Image Format Converter:** Accepts `PNG`, `JPG`/`JPEG`, `WEBP`, `BMP`, and `GIF` inputs and converts them to `PNG`, `JPG`, or `WEBP` outputs with automatic EXIF orientation handling.
 - **PDF Tools:** Ordered PDF merging, splitting into individual pages, page range extraction (`1-3, 5`), page rotation (`90°` / `180°` / `270°`), and local `PDF → TXT` / `PDF → DOCX` text extraction.
 - **Modern WPF Desktop App (Windows):** Sidebar navigation, instant Light/Dark theme switching (`DynamicResource`), drag-and-drop queues, batch progress tracking, and persistent JSON settings.
-- **Cross-Platform CLI (Windows / Linux / macOS):** Full command-line interface sharing the same `FileConverter.Core` engine.
+- **Cross-Platform CLI (Windows / Linux / macOS):** Full command-line interface sharing the same `FileConverter.Core` engine (includes self-contained Linux `SkiaSharp` native assets).
 
 ## Architecture & Design Patterns
 
@@ -31,7 +31,7 @@ Built with classic object-oriented C# and SOLID principles:
 ## Open-Source Dependencies (Zero License Keys / Zero Known Vulnerabilities)
 
 - **`PDFsharp`** (`6.2.4`, MIT) — PDF generation, graphics drawing, merging, splitting, extraction, and rotation.
-- **`SkiaSharp`** (`4.158.0`, MIT) — Cross-platform image decoding, EXIF auto-orientation, thumbnail generation, and format encoding.
+- **`SkiaSharp`** (`4.158.0`, MIT) & **`SkiaSharp.NativeAssets.Linux.NoDependencies`** (`4.158.0`, MIT) — Cross-platform image decoding, EXIF auto-orientation, thumbnail generation, and format encoding across Windows, Linux, and macOS.
 - **`DocumentFormat.OpenXml`** (`3.5.1`, MIT) — Reading and generating `.docx` and `.pptx` OpenXML packages.
 - **`PdfPig`** (`0.1.16`, Apache-2.0) — Local PDF text extraction (`PDF → TXT` / `PDF → DOCX`).
 - **`System.Security.Cryptography.Pkcs`** (`11.0.0`, MIT) — Patched cryptography dependency.
@@ -69,3 +69,4 @@ dotnet run --project src/FileConverter.Cli -- rotate document.pdf --degrees 90
 - **PDF → DOCX:** Extracts selectable text into an editable `.docx` file; scanned PDFs (requiring OCR) and complex visual layouts are not reconstructed.
 - **Legacy Binary Office Formats:** `.doc` and `.ppt` (Office 97–2003) are not supported; save them as `.docx` or `.pptx` first.
 - **Safe Output Naming:** Existing files are never overwritten; unique filenames (`document (1).pdf`) are reserved atomically.
+- **Default Output Folder & Cloud Sync (OneDrive):** FileConverter processes all files strictly offline and never uploads data itself. However, the default output path resolves to `Documents/ConvertedFiles`; on Windows machines where **OneDrive Folder Backup** syncs `Documents`, OneDrive may sync generated files according to your OS settings. You can set any non-synced local folder in **Settings** or via `--out`.

@@ -129,7 +129,7 @@ namespace FileConverter.Windows.Views
 
         private void OnImageTargetChanged(object sender, RoutedEventArgs e)
         {
-            if (_isInitializing)
+            if (_isInitializing || IsBusy)
             {
                 return;
             }
@@ -381,6 +381,7 @@ namespace FileConverter.Windows.Views
             FolderButton.IsEnabled = !busy;
             ConvertButton.IsEnabled = !busy;
             ClearButton.IsEnabled = !busy;
+            ImageTargetBar.IsEnabled = !busy;
             CancelButton.IsEnabled = busy;
             BusyStateChanged?.Invoke(busy);
         }

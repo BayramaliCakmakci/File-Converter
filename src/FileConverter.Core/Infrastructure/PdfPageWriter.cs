@@ -40,6 +40,8 @@ namespace FileConverter.Core.Infrastructure
             }
         }
 
+        public bool HasContentOnCurrentPage => _cursorY > _margin + 0.1;
+
         public void StartNewPage()
         {
             _graphics?.Dispose();

@@ -52,6 +52,10 @@ namespace FileConverter.Cli
                     case "images-to-pdf":
                         return await HandleImagesToPdfAsync(rest).ConfigureAwait(false);
                     case "formats":
+                        if (rest.Length > 0)
+                        {
+                            throw new ArgumentException($"Unexpected argument(s) for 'formats': {string.Join(" ", rest)}");
+                        }
                         PrintFormats();
                         return 0;
                     default:
@@ -68,7 +72,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleConvertAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--to", "--out");
             if (inputs.Count == 0)
             {
                 Console.Error.WriteLine("Usage: fileconverter convert <file1> [file2 ...] [--to pdf|txt|docx|png|jpg|webp] [--out <directory>]");
@@ -90,7 +94,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleMergeAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--out", "--name");
             if (inputs.Count < 2)
             {
                 Console.Error.WriteLine("Usage: fileconverter merge <file1.pdf> <file2.pdf> [...] [--out <directory>] [--name <fileName>]");
@@ -106,7 +110,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleSplitAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--out");
             if (inputs.Count != 1)
             {
                 Console.Error.WriteLine("Usage: fileconverter split <file.pdf> [--out <directory>]");
@@ -121,7 +125,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleExtractAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--pages", "--out");
             string? pageRange = GetOption(options, "--pages");
             if (inputs.Count != 1 || string.IsNullOrWhiteSpace(pageRange))
             {
@@ -137,7 +141,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleRotateAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--degrees", "--out");
             string? degreesStr = GetOption(options, "--degrees");
             if (inputs.Count != 1 || !int.TryParse(degreesStr, out int degrees))
             {
@@ -153,7 +157,7 @@ namespace FileConverter.Cli
 
         private async Task<int> HandleImagesToPdfAsync(string[] args)
         {
-            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
+            (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--out", "--name");
             if (inputs.Count == 0)
             {
                 Console.Error.WriteLine("Usage: fileconverter images-to-pdf <img1> [img2 ...] [--out <directory>] [--name <fileName>]");
@@ -173,8 +177,9 @@ namespace FileConverter.Cli
             Console.WriteLine($"Default output directory: {_platformServices.GetDefaultOutputDirectory()}");
             Console.WriteLine($"Log directory: {_platformServices.GetLogDirectory()}");
             Console.WriteLine("Supported PDF inputs: " + string.Join(", ", _conversionService.SupportedExtensions.OrderBy(e => e)));
-            Console.WriteLine("Image targets: png, jpg, webp");
-            Console.WriteLine("PDF extraction targets: txt, docx");
+            Console.WriteLine("Image converter inputs: .bmp, .gif, .jpeg, .jpg, .png, .webp");
+            Console.WriteLine("Image converter outputs: png, jpg, webp");
+            Console.WriteLine("PDF extraction outputs: txt, docx");
         }
 
         private static void PrintHelp()
@@ -191,16 +196,32 @@ namespace FileConverter.Cli
             Console.WriteLine("  formats");
         }
 
-        private static (List<string> Positionals, Dictionary<string, string> Options) ParseArguments(string[] args)
+        private static (List<string> Positionals, Dictionary<string, string> Options) ParseArguments(
+            string[] args,
+            params string[] allowedOptions)
         {
+            var allowedSet = new HashSet<string>(allowedOptions, StringComparer.OrdinalIgnoreCase);
             var positionals = new List<string>();
             var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             for (int i = 0; i < args.Length; i++)
             {
                 string current = args[i];
-                if (current.StartsWith("--", StringComparison.Ordinal) && i + 1 < args.Length)
+                if (current.StartsWith("-", StringComparison.Ordinal))
                 {
+                    if (!allowedSet.Contains(current))
+                    {
+                        string expected = allowedOptions.Length > 0
+                            ? $" Allowed options: {string.Join(", ", allowedOptions)}"
+                            : string.Empty;
+                        throw new ArgumentException($"Unknown option: '{current}'.{expected}");
+                    }
+
+                    if (i + 1 >= args.Length || args[i + 1].StartsWith("-", StringComparison.Ordinal))
+                    {
+                        throw new ArgumentException($"Option '{current}' requires a value.");
+                    }
+
                     options[current] = args[++i];
                 }
                 else

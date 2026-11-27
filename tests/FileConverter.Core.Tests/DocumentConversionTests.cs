@@ -439,6 +439,67 @@ namespace FileConverter.Core.Tests
         }
 
         [Fact]
+        public async Task DocxToPdf_MidParagraphPageBreak_SplitsTextAcrossFirstAndSecondPages()
+        {
+            string docxPath = Path.Combine(_tempDir, "page_break.docx");
+            using (WordprocessingDocument doc = WordprocessingDocument.Create(docxPath, WordprocessingDocumentType.Document))
+            {
+                MainDocumentPart mainPart = doc.AddMainDocumentPart();
+                mainPart.Document = new Document();
+                Body body = mainPart.Document.AppendChild(new Body());
+
+                var paragraph = new WordParagraph(
+                    new WordRun(new WordText("FirstPageUniqueToken")),
+                    new WordRun(new Break { Type = BreakValues.Page }),
+                    new WordRun(new WordText("SecondPageUniqueToken")));
+
+                body.AppendChild(paragraph);
+                mainPart.Document.Save();
+            }
+
+            ConversionResult result = await _conversionService.ConvertToPdfAsync(docxPath, _tempDir);
+
+            using (UglyToad.PdfPig.PdfDocument pdf = UglyToad.PdfPig.PdfDocument.Open(result.OutputPath))
+            {
+                Assert.Equal(2, pdf.NumberOfPages);
+                string page1Text = pdf.GetPage(1).Text;
+                string page2Text = pdf.GetPage(2).Text;
+
+                Assert.Contains("FirstPageUniqueToken", page1Text, StringComparison.Ordinal);
+                Assert.DoesNotContain("SecondPageUniqueToken", page1Text, StringComparison.Ordinal);
+
+                Assert.Contains("SecondPageUniqueToken", page2Text, StringComparison.Ordinal);
+                Assert.DoesNotContain("FirstPageUniqueToken", page2Text, StringComparison.Ordinal);
+            }
+        }
+
+        [Fact]
+        public async Task CliApplication_UnknownOrIncompleteOption_ReturnsErrorExitCodeWithoutCreatingOutput()
+        {
+            string inputTxt = Path.Combine(_tempDir, "cli_input.txt");
+            string outDir = Path.Combine(_tempDir, "cli_out");
+            Directory.CreateDirectory(outDir);
+            await File.WriteAllTextAsync(inputTxt, "CLI strict option parsing test");
+
+            var cli = new FileConverter.Cli.CliApplication(
+                _conversionService,
+                _pdfOperationsService,
+                PlatformServicesFactory.CreateForCurrentOS());
+
+            int typoExitCode = await cli.RunAsync(new[] { "convert", inputTxt, "--too", "txt", "--out", outDir });
+            Assert.Equal(1, typoExitCode);
+            Assert.Empty(Directory.GetFiles(outDir));
+
+            int missingValExitCode = await cli.RunAsync(new[] { "convert", inputTxt, "--out", outDir, "--to" });
+            Assert.Equal(1, missingValExitCode);
+            Assert.Empty(Directory.GetFiles(outDir));
+
+            int validExitCode = await cli.RunAsync(new[] { "convert", inputTxt, "--to", "pdf", "--out", outDir });
+            Assert.Equal(0, validExitCode);
+            Assert.Single(Directory.GetFiles(outDir, "*.pdf"));
+        }
+
+        [Fact]
         public async Task LoggingDocumentConverter_DecoratorLogsSuccessAndFailure()
         {
             var logger = new InMemoryTestLogger();

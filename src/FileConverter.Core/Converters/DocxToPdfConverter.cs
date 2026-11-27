@@ -134,25 +134,44 @@ namespace FileConverter.Core.Converters
             PdfPageWriter writer,
             CancellationToken cancellationToken)
         {
-            foreach (DrawingBlip blip in CollectDirectBlips(paragraph))
-            {
-                RenderBlipImage(blip, mainPart, writer);
-            }
-
-            if (paragraph.Descendants<Break>().Any(b => b.Type != null && b.Type.Value == BreakValues.Page))
+            PageBreakBefore? breakBefore = paragraph.ParagraphProperties?.PageBreakBefore;
+            if (breakBefore != null && (breakBefore.Val == null || breakBefore.Val.Value) && writer.HasContentOnCurrentPage)
             {
                 writer.StartNewPage();
             }
 
-            string text = ExtractParagraphText(paragraph);
-            if (!string.IsNullOrWhiteSpace(text))
+            List<DrawingBlip> directBlips = CollectDirectBlips(paragraph).ToList();
+            foreach (DrawingBlip blip in directBlips)
             {
-                XStringAlignment alignment = ResolveAlignment(paragraph.ParagraphProperties?.Justification?.Val?.Value);
-                (XFont font, XBrush brush, double spacingAfter) = ResolveParagraphTypography(paragraph);
-                string prefix = paragraph.ParagraphProperties?.NumberingProperties != null ? "• " : string.Empty;
-                writer.WriteParagraph(prefix + text, font, brush, spacingAfter, alignment);
+                RenderBlipImage(blip, mainPart, writer);
             }
-            else if (!CollectDirectBlips(paragraph).Any())
+
+            IReadOnlyList<string> pageSegments = ExtractParagraphSegments(paragraph);
+            bool wroteAnyText = false;
+
+            XStringAlignment alignment = ResolveAlignment(paragraph.ParagraphProperties?.Justification?.Val?.Value);
+            (XFont font, XBrush brush, double spacingAfter) = ResolveParagraphTypography(paragraph);
+            string bulletPrefix = paragraph.ParagraphProperties?.NumberingProperties != null ? "• " : string.Empty;
+            bool prefixPending = !string.IsNullOrEmpty(bulletPrefix);
+
+            for (int i = 0; i < pageSegments.Count; i++)
+            {
+                string segment = pageSegments[i];
+                if (!string.IsNullOrWhiteSpace(segment))
+                {
+                    string prefix = prefixPending ? bulletPrefix : string.Empty;
+                    prefixPending = false;
+                    writer.WriteParagraph(prefix + segment, font, brush, spacingAfter, alignment);
+                    wroteAnyText = true;
+                }
+
+                if (i < pageSegments.Count - 1)
+                {
+                    writer.StartNewPage();
+                }
+            }
+
+            if (!wroteAnyText && pageSegments.Count == 1 && directBlips.Count == 0)
             {
                 writer.AddVerticalSpace(6.0);
             }
@@ -275,7 +294,14 @@ namespace FileConverter.Core.Converters
 
         private static string ExtractParagraphText(Paragraph paragraph)
         {
-            var sb = new StringBuilder();
+            return string.Join("\n", ExtractParagraphSegments(paragraph));
+        }
+
+        private static IReadOnlyList<string> ExtractParagraphSegments(Paragraph paragraph)
+        {
+            var segments = new List<string>();
+            var current = new StringBuilder();
+
             WalkAvoidingAlternateDuplicates(paragraph, node =>
             {
                 if (node is TextBoxContent)
@@ -285,21 +311,30 @@ namespace FileConverter.Core.Converters
 
                 if (node is Text textNode)
                 {
-                    sb.Append(textNode.Text);
+                    current.Append(textNode.Text);
                 }
                 else if (node is TabChar)
                 {
-                    sb.Append("    ");
+                    current.Append("    ");
                 }
-                else if (node is Break br && (br.Type == null || br.Type.Value != BreakValues.Page))
+                else if (node is Break br)
                 {
-                    sb.Append('\n');
+                    if (br.Type != null && br.Type.Value == BreakValues.Page)
+                    {
+                        segments.Add(current.ToString());
+                        current.Clear();
+                    }
+                    else
+                    {
+                        current.Append('\n');
+                    }
                 }
 
                 return true;
             });
 
-            return sb.ToString();
+            segments.Add(current.ToString());
+            return segments;
         }
 
         private static void WalkAvoidingAlternateDuplicates(OpenXmlElement root, Func<OpenXmlElement, bool> visitor)

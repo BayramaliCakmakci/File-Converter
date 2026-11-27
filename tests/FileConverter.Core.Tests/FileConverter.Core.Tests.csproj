@@ -14,5 +14,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FileConverter.Core\FileConverter.Core.csproj" />
+    <ProjectReference Include="..\..\src\FileConverter.Cli\FileConverter.Cli.csproj" />
   </ItemGroup>
 </Project>
