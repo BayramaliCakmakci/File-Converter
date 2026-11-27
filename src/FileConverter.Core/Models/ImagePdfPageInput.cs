@@ -18,13 +18,13 @@ namespace FileConverter.Core.Models
         {
             if (string.IsNullOrWhiteSpace(imagePath))
             {
-                throw new ArgumentException("Görsel dosya yolu boş olamaz.", nameof(imagePath));
+                throw new ArgumentException("Image file path cannot be empty.", nameof(imagePath));
             }
 
             int normalized = ((rotationDegrees % 360) + 360) % 360;
             if (normalized != 0 && normalized != 90 && normalized != 180 && normalized != 270)
             {
-                throw new ArgumentException("Döndürme açısı 0, 90, 180 veya 270 derece olmalıdır.", nameof(rotationDegrees));
+                throw new ArgumentException("Rotation angle must be 0, 90, 180, or 270 degrees.", nameof(rotationDegrees));
             }
 
             ImagePath = imagePath;

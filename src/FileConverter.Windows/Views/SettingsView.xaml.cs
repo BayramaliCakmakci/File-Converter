@@ -39,7 +39,7 @@ namespace FileConverter.Windows.Views
             LightThemeRadio.IsChecked = !_settings.IsDarkMode;
             AutoOpenFolderCheckBox.IsChecked = _settings.OpenFolderAfterConversion;
             SettingsOutputPathText.Text = _settings.DefaultOutputDirectory;
-            SettingsSavedHint.Text = "Ayarlar konumu: " + _settingsService.SettingsFilePath;
+            SettingsSavedHint.Text = "Settings file: " + _settingsService.SettingsFilePath;
             _isInitializing = false;
         }
 
@@ -53,7 +53,7 @@ namespace FileConverter.Windows.Views
             bool dark = DarkThemeRadio.IsChecked == true;
             _settings.IsDarkMode = dark;
             _themeService.ApplyTheme(dark);
-            SaveSettings("Tema tercihi kaydedildi.");
+            SaveSettings("Theme preference saved.");
         }
 
         private void OnAutoOpenChanged(object sender, RoutedEventArgs e)
@@ -64,7 +64,7 @@ namespace FileConverter.Windows.Views
             }
 
             _settings.OpenFolderAfterConversion = AutoOpenFolderCheckBox.IsChecked == true;
-            SaveSettings("Dönüşüm davranışı kaydedildi.");
+            SaveSettings("Conversion behavior saved.");
         }
 
         private void ChooseDefaultFolder(object sender, RoutedEventArgs e)
@@ -76,14 +76,14 @@ namespace FileConverter.Windows.Views
 
             var dialog = new OpenFolderDialog
             {
-                Title = "Varsayılan çıktı klasörünü seç"
+                Title = "Select default output folder"
             };
 
             if (dialog.ShowDialog() == true)
             {
                 _settings.DefaultOutputDirectory = dialog.FolderName;
                 SettingsOutputPathText.Text = dialog.FolderName;
-                SaveSettings("Varsayılan çıktı klasörü güncellendi.");
+                SaveSettings("Default output folder updated.");
                 DefaultOutputDirectoryChanged?.Invoke(dialog.FolderName);
             }
         }
@@ -98,7 +98,7 @@ namespace FileConverter.Windows.Views
             string fallback = _platformServices.GetDefaultOutputDirectory();
             _settings.DefaultOutputDirectory = fallback;
             SettingsOutputPathText.Text = fallback;
-            SaveSettings("Varsayılan çıktı klasörü sıfırlandı.");
+            SaveSettings("Default output folder reset.");
             DefaultOutputDirectoryChanged?.Invoke(fallback);
         }
 
@@ -116,7 +116,7 @@ namespace FileConverter.Windows.Views
             }
             catch (Exception ex)
             {
-                SettingsSavedHint.Text = "Ayarlar kaydedilemedi: " + ex.Message;
+                SettingsSavedHint.Text = "Failed to save settings: " + ex.Message;
             }
         }
     }

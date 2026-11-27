@@ -55,13 +55,13 @@ namespace FileConverter.Cli
                         PrintFormats();
                         return 0;
                     default:
-                        Console.Error.WriteLine($"Bilinmeyen komut: '{command}'. Yardım için 'fileconverter --help' çalıştırın.");
+                        Console.Error.WriteLine($"Unknown command: '{command}'. Run 'fileconverter --help' for usage.");
                         return 1;
                 }
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine("Hata: " + ex.Message);
+                Console.Error.WriteLine("Error: " + ex.Message);
                 return 1;
             }
         }
@@ -71,7 +71,7 @@ namespace FileConverter.Cli
             (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
             if (inputs.Count == 0)
             {
-                Console.Error.WriteLine("Kullanım: fileconverter convert <dosya1> [dosya2 ...] [--to pdf|txt|docx|png|jpg|webp] [--out <klasör>]");
+                Console.Error.WriteLine("Usage: fileconverter convert <file1> [file2 ...] [--to pdf|txt|docx|png|jpg|webp] [--out <directory>]");
                 return 1;
             }
 
@@ -93,14 +93,14 @@ namespace FileConverter.Cli
             (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
             if (inputs.Count < 2)
             {
-                Console.Error.WriteLine("Kullanım: fileconverter merge <pdf1> <pdf2> [...] [--out <klasör>] [--name <dosyaAdi>]");
+                Console.Error.WriteLine("Usage: fileconverter merge <file1.pdf> <file2.pdf> [...] [--out <directory>] [--name <fileName>]");
                 return 1;
             }
 
             string outputDir = GetOption(options, "--out") ?? _platformServices.GetDefaultOutputDirectory();
-            string name = GetOption(options, "--name") ?? "BirlestirilmisBelge";
+            string name = GetOption(options, "--name") ?? "MergedDocument";
             string merged = await _pdfOperationsService.MergePdfsAsync(inputs, outputDir, name).ConfigureAwait(false);
-            Console.WriteLine($"[OK] Birleştirildi: {merged}");
+            Console.WriteLine($"[OK] Merged: {merged}");
             return 0;
         }
 
@@ -109,13 +109,13 @@ namespace FileConverter.Cli
             (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
             if (inputs.Count != 1)
             {
-                Console.Error.WriteLine("Kullanım: fileconverter split <dosya.pdf> [--out <klasör>]");
+                Console.Error.WriteLine("Usage: fileconverter split <file.pdf> [--out <directory>]");
                 return 1;
             }
 
             string outputDir = GetOption(options, "--out") ?? _platformServices.GetDefaultOutputDirectory();
             IReadOnlyList<string> pages = await _pdfOperationsService.SplitPdfAsync(inputs[0], outputDir).ConfigureAwait(false);
-            Console.WriteLine($"[OK] {pages.Count} sayfa oluşturuldu -> {outputDir}");
+            Console.WriteLine($"[OK] Split into {pages.Count} pages -> {outputDir}");
             return 0;
         }
 
@@ -125,13 +125,13 @@ namespace FileConverter.Cli
             string? pageRange = GetOption(options, "--pages");
             if (inputs.Count != 1 || string.IsNullOrWhiteSpace(pageRange))
             {
-                Console.Error.WriteLine("Kullanım: fileconverter extract <dosya.pdf> --pages \"1-3,5\" [--out <klasör>]");
+                Console.Error.WriteLine("Usage: fileconverter extract <file.pdf> --pages \"1-3,5\" [--out <directory>]");
                 return 1;
             }
 
             string outputDir = GetOption(options, "--out") ?? _platformServices.GetDefaultOutputDirectory();
             string output = await _pdfOperationsService.ExtractPagesAsync(inputs[0], pageRange, outputDir).ConfigureAwait(false);
-            Console.WriteLine($"[OK] Seçili sayfalar çıkarıldı: {output}");
+            Console.WriteLine($"[OK] Extracted pages: {output}");
             return 0;
         }
 
@@ -141,13 +141,13 @@ namespace FileConverter.Cli
             string? degreesStr = GetOption(options, "--degrees");
             if (inputs.Count != 1 || !int.TryParse(degreesStr, out int degrees))
             {
-                Console.Error.WriteLine("Kullanım: fileconverter rotate <dosya.pdf> --degrees 90|180|270 [--out <klasör>]");
+                Console.Error.WriteLine("Usage: fileconverter rotate <file.pdf> --degrees 90|180|270 [--out <directory>]");
                 return 1;
             }
 
             string outputDir = GetOption(options, "--out") ?? _platformServices.GetDefaultOutputDirectory();
             string output = await _pdfOperationsService.RotatePdfPagesAsync(inputs[0], degrees, outputDir).ConfigureAwait(false);
-            Console.WriteLine($"[OK] {degrees} derece döndürüldü: {output}");
+            Console.WriteLine($"[OK] Rotated {degrees} degrees: {output}");
             return 0;
         }
 
@@ -156,38 +156,38 @@ namespace FileConverter.Cli
             (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args);
             if (inputs.Count == 0)
             {
-                Console.Error.WriteLine("Kullanım: fileconverter images-to-pdf <img1> [img2 ...] [--out <klasör>] [--name <dosyaAdi>]");
+                Console.Error.WriteLine("Usage: fileconverter images-to-pdf <img1> [img2 ...] [--out <directory>] [--name <fileName>]");
                 return 1;
             }
 
             string outputDir = GetOption(options, "--out") ?? _platformServices.GetDefaultOutputDirectory();
-            string name = GetOption(options, "--name") ?? "GorselBelgesi";
+            string name = GetOption(options, "--name") ?? "ImageDocument";
             string output = await _pdfOperationsService.MergeImagesToPdfAsync(inputs, outputDir, name).ConfigureAwait(false);
-            Console.WriteLine($"[OK] {inputs.Count} görsel tek PDF'de birleştirildi: {output}");
+            Console.WriteLine($"[OK] Combined {inputs.Count} image(s) into PDF: {output}");
             return 0;
         }
 
         private void PrintFormats()
         {
             Console.WriteLine($"Platform: {_platformServices.PlatformName}");
-            Console.WriteLine($"Varsayılan çıktı klasörü: {_platformServices.GetDefaultOutputDirectory()}");
-            Console.WriteLine($"Log klasörü: {_platformServices.GetLogDirectory()}");
-            Console.WriteLine("PDF'ye dönüştürülebilen girdiler: " + string.Join(", ", _conversionService.SupportedExtensions.OrderBy(e => e)));
-            Console.WriteLine("Görsel hedefleri: png, jpg, webp");
-            Console.WriteLine("PDF metin/belge hedefleri: txt, docx");
+            Console.WriteLine($"Default output directory: {_platformServices.GetDefaultOutputDirectory()}");
+            Console.WriteLine($"Log directory: {_platformServices.GetLogDirectory()}");
+            Console.WriteLine("Supported PDF inputs: " + string.Join(", ", _conversionService.SupportedExtensions.OrderBy(e => e)));
+            Console.WriteLine("Image targets: png, jpg, webp");
+            Console.WriteLine("PDF extraction targets: txt, docx");
         }
 
         private static void PrintHelp()
         {
-            Console.WriteLine("FileConverter CLI (.NET 10 — Windows / Ubuntu / macOS)");
+            Console.WriteLine("FileConverter CLI (.NET 10 — Windows / Linux / macOS)");
             Console.WriteLine();
-            Console.WriteLine("Komutlar:");
-            Console.WriteLine("  convert <dosya...> [--to pdf|txt|docx|png|jpg|webp] [--out <klasör>]");
-            Console.WriteLine("  merge <pdf1> <pdf2...> [--out <klasör>] [--name <ad>]");
-            Console.WriteLine("  split <dosya.pdf> [--out <klasör>]");
-            Console.WriteLine("  extract <dosya.pdf> --pages \"1-3,5\" [--out <klasör>]");
-            Console.WriteLine("  rotate <dosya.pdf> --degrees 90|180|270 [--out <klasör>]");
-            Console.WriteLine("  images-to-pdf <img1> [img2...] [--out <klasör>] [--name <ad>]");
+            Console.WriteLine("Commands:");
+            Console.WriteLine("  convert <files...> [--to pdf|txt|docx|png|jpg|webp] [--out <directory>]");
+            Console.WriteLine("  merge <pdf1> <pdf2...> [--out <directory>] [--name <fileName>]");
+            Console.WriteLine("  split <file.pdf> [--out <directory>]");
+            Console.WriteLine("  extract <file.pdf> --pages \"1-3,5\" [--out <directory>]");
+            Console.WriteLine("  rotate <file.pdf> --degrees 90|180|270 [--out <directory>]");
+            Console.WriteLine("  images-to-pdf <img1> [img2...] [--out <directory>] [--name <fileName>]");
             Console.WriteLine("  formats");
         }
 
@@ -227,7 +227,7 @@ namespace FileConverter.Cli
                 "webp" => TargetFormat.Webp,
                 "txt" => TargetFormat.Txt,
                 "docx" => TargetFormat.Docx,
-                _ => throw new ArgumentException($"Desteklenmeyen hedef biçim: '{raw}'.")
+                _ => throw new ArgumentException($"Unsupported target format: '{raw}'.")
             };
         }
 

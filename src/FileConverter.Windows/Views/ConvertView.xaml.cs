@@ -67,8 +67,8 @@ namespace FileConverter.Windows.Views
                 Items.Clear();
                 ProgressPanel.Visibility = Visibility.Collapsed;
                 Summary.Text = isImageMode
-                    ? "Görsel dönüştürme modu seçildi. Hedef biçimi seçip görsellerini ekle."
-                    : "Belge → PDF modu seçildi. Dosyalarını sürükle veya seç.";
+                    ? "Image converter mode active. Choose a target format and add images."
+                    : "Document → PDF mode active. Drag and drop or browse for files.";
             }
 
             UpdateConversionModeUi();
@@ -109,21 +109,21 @@ namespace FileConverter.Windows.Views
         {
             if (_isImageMode)
             {
-                ViewTitle.Text = "Görsel Biçim Dönüştürücü";
-                ViewSubtitle.Text = "PNG, JPG, WEBP, BMP ve GIF görsellerini seçtiğin hedef biçime dönüştür.";
+                ViewTitle.Text = "Image Format Converter";
+                ViewSubtitle.Text = "Convert PNG, JPG, WEBP, BMP, and GIF images to your selected target format.";
                 ImageTargetBar.Visibility = Visibility.Visible;
                 DocBadgesPanel.Visibility = Visibility.Collapsed;
                 ImageBadgesPanel.Visibility = Visibility.Visible;
-                ConvertButton.Content = $"{_selectedImageFormat.ToString().ToUpperInvariant()} biçimine dönüştür";
+                ConvertButton.Content = $"Convert to {_selectedImageFormat.ToString().ToUpperInvariant()}";
             }
             else
             {
-                ViewTitle.Text = "Belge → PDF Dönüştürücü";
-                ViewSubtitle.Text = "DOCX, PPTX, TXT, MD ve görselleri yerel .NET motoruyla PDF’ye dönüştür.";
+                ViewTitle.Text = "Document → PDF Converter";
+                ViewSubtitle.Text = "Convert DOCX, PPTX, TXT, MD, and images to PDF locally using pure .NET libraries.";
                 ImageTargetBar.Visibility = Visibility.Collapsed;
                 DocBadgesPanel.Visibility = Visibility.Visible;
                 ImageBadgesPanel.Visibility = Visibility.Collapsed;
-                ConvertButton.Content = "PDF’ye dönüştür";
+                ConvertButton.Content = "Convert to PDF";
             }
         }
 
@@ -150,11 +150,11 @@ namespace FileConverter.Windows.Views
         private void AddFiles(object sender, RoutedEventArgs e)
         {
             string filter = _isImageMode
-                ? "Görseller (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"
-                : "Desteklenen dosyalar|*.docx;*.pptx;*.txt;*.md;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
-                  "Office belgeleri (*.docx;*.pptx)|*.docx;*.pptx|" +
-                  "Görseller (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
-                  "Metin dosyaları (*.txt;*.md)|*.txt;*.md";
+                ? "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"
+                : "Supported files|*.docx;*.pptx;*.txt;*.md;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
+                  "Office documents (*.docx;*.pptx)|*.docx;*.pptx|" +
+                  "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
+                  "Text files (*.txt;*.md)|*.txt;*.md";
 
             var dialog = new OpenFileDialog
             {
@@ -195,8 +195,8 @@ namespace FileConverter.Windows.Views
                 }
             }
 
-            Summary.Text = $"{Items.Count} dosya listede." +
-                           (skipped > 0 ? $" {skipped} desteklenmeyen öğe atlandı." : string.Empty);
+            Summary.Text = $"{Items.Count} file(s) queued." +
+                           (skipped > 0 ? $" {skipped} unsupported item(s) skipped." : string.Empty);
         }
 
         private void RemoveItem(object sender, RoutedEventArgs e)
@@ -209,7 +209,7 @@ namespace FileConverter.Windows.Views
             if (sender is Button button && button.Tag is ConversionItemViewModel item)
             {
                 Items.Remove(item);
-                Summary.Text = Items.Count == 0 ? "Liste boş." : $"{Items.Count} dosya listede.";
+                Summary.Text = Items.Count == 0 ? "Queue is empty." : $"{Items.Count} file(s) queued.";
             }
         }
 
@@ -229,7 +229,7 @@ namespace FileConverter.Windows.Views
                 }
                 catch (Exception error)
                 {
-                    MessageBox.Show(error.Message, "Dosya açılamadı");
+                    MessageBox.Show(error.Message, "Unable to Open File");
                 }
             }
         }
@@ -272,8 +272,8 @@ namespace FileConverter.Windows.Views
                 System.Windows.Shapes.Shape.StrokeProperty,
                 active ? "DropActiveBorderBrush" : "DropIdleBorderBrush");
             DropTitleText.Text = active
-                ? "Bırakarak dosyaları listeye ekle"
-                : "Dosyalarını buraya sürükleyip bırak";
+                ? "Release to add files to the queue"
+                : "Drag and drop your files here";
         }
 
         private void ChooseFolder(object sender, RoutedEventArgs e)
@@ -296,7 +296,7 @@ namespace FileConverter.Windows.Views
             List<ConversionItemViewModel> pending = Items.Where(item => !item.Completed).ToList();
             if (pending.Count == 0)
             {
-                Summary.Text = "Dönüştürmek için yeni dosya ekle.";
+                Summary.Text = "Add new files to start converting.";
                 return;
             }
 
@@ -310,7 +310,7 @@ namespace FileConverter.Windows.Views
 
             ProgressPanel.Visibility = Visibility.Visible;
             ConversionProgressBar.Maximum = total;
-            UpdateProgressUi(0, total, "Başlatılıyor…");
+            UpdateProgressUi(0, total, "Starting…");
 
             try
             {
@@ -322,8 +322,8 @@ namespace FileConverter.Windows.Views
                     }
 
                     item.State = ConversionItemState.Running;
-                    item.Status = "Dönüştürülüyor…";
-                    UpdateProgressUi(processed, total, $"İşleniyor: {item.Name}");
+                    item.Status = "Converting…";
+                    UpdateProgressUi(processed, total, $"Processing: {item.Name}");
 
                     try
                     {
@@ -338,7 +338,7 @@ namespace FileConverter.Windows.Views
                     catch (OperationCanceledException)
                     {
                         item.State = ConversionItemState.Cancelled;
-                        item.Status = "Kullanıcı tarafından iptal edildi";
+                        item.Status = "Cancelled by user";
                         break;
                     }
                     catch (Exception error)
@@ -348,11 +348,11 @@ namespace FileConverter.Windows.Views
                     }
 
                     processed++;
-                    UpdateProgressUi(processed, total, $"{processed} / {total} dosya işlendi");
+                    UpdateProgressUi(processed, total, $"{processed} / {total} processed");
                 }
 
-                Summary.Text = $"{succeeded}/{total} dosya dönüştürüldü." +
-                               (_cancellation.IsCancellationRequested ? " İşlem iptal edildi." : string.Empty);
+                Summary.Text = $"{succeeded}/{total} file(s) converted." +
+                               (_cancellation.IsCancellationRequested ? " Operation cancelled." : string.Empty);
 
                 if (succeeded > 0 && !_cancellation.IsCancellationRequested && _settings?.OpenFolderAfterConversion == true)
                 {
@@ -394,7 +394,7 @@ namespace FileConverter.Windows.Views
         {
             Items.Clear();
             ProgressPanel.Visibility = Visibility.Collapsed;
-            Summary.Text = "Liste temizlendi.";
+            Summary.Text = "Queue cleared.";
         }
 
         private void OpenOutput(object sender, RoutedEventArgs e)
@@ -415,7 +415,7 @@ namespace FileConverter.Windows.Views
             }
             catch (Exception error)
             {
-                MessageBox.Show(error.Message, "Klasör açılamadı");
+                MessageBox.Show(error.Message, "Unable to Open Folder");
             }
         }
     }

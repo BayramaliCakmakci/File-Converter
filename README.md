@@ -1,58 +1,71 @@
-# Dosya Dönüştürücü (.NET)
+# FileConverter (.NET 10)
 
-Harici bir programa (LibreOffice vb.) ihtiyaç duymadan, doğrudan açık kaynaklı .NET kütüphaneleriyle belgeleri ve görselleri yerel olarak dönüştüren ve PDF araçları sunan C# (.NET 10) projesi. Dosyalar sunucuya gönderilmez.
+A privacy-first, local document and image conversion suite written in C# (.NET 10). All conversions and PDF operations run entirely on your machine using open-source .NET libraries — **no external Office/LibreOffice installation and no cloud uploads required**.
 
-## Projeler
+## Features
 
-- `src/FileConverter.Core`: Platform bağımsız (`net10.0`) dönüştürme ve PDF işlemleri çekirdek kütüphanesi.
-- `src/FileConverter.Windows`: Windows için WPF masaüstü uygulaması (sol menü sekmeleri, açık/koyu tema, kalıcı ayarlar).
-- `src/FileConverter.Cli`: Windows, Ubuntu/Linux ve macOS'ta çalışan terminal (CLI) uygulaması.
-- `tests/FileConverter.Core.Tests`: xUnit birim testleri.
+- **Document → PDF:** Convert `.docx`, `.pptx` (coordinate-based slide renderer with themes, shapes, images, tables, charts, and SmartArt), `.txt`, `.md`, and images to PDF.
+- **Photos → Single PDF Editor:** Interactive gallery with thumbnail previews (including WEBP), drag-and-drop card reordering, natural name/date sorting, per-page 90° rotation, custom filename, and A4 Portrait / A4 Landscape / Original Size layouts.
+- **Image Format Converter:** Convert between `PNG`, `JPG`, `WEBP`, `BMP`, and `GIF` with automatic EXIF orientation handling.
+- **PDF Tools:** Ordered PDF merging, splitting into individual pages, page range extraction (`1-3, 5`), page rotation (`90°` / `180°` / `270°`), and local `PDF → TXT` / `PDF → DOCX` text extraction.
+- **Modern WPF Desktop App (Windows):** Sidebar navigation, instant Light/Dark theme switching (`DynamicResource`), drag-and-drop queues, batch progress tracking, and persistent JSON settings.
+- **Cross-Platform CLI (Windows / Linux / macOS):** Full command-line interface sharing the same `FileConverter.Core` engine.
 
-## Gereksinimler
+## Architecture & Design Patterns
+
+Built with classic object-oriented C# and SOLID principles:
+
+- **Strategy Pattern** (`IDocumentConverter`): Independent, swappable converter implementations per format.
+- **Template Method Pattern** (`DocumentConverterBase`): Centralizes input validation, atomic `FileMode.CreateNew` output path reservation (race-condition safe), timing, cancellation, and cleanup.
+- **Registry + Factory Method + Builder + Facade** (`DocumentConverterRegistry`, `DocumentConversionServiceBuilder`, `DocumentConversionService`): Register new converters without modifying existing service code (Open/Closed Principle).
+- **Decorator Pattern** (`LoggingDocumentConverter`): Wraps any `IDocumentConverter` with structured file logging without touching converter internals.
+- **Abstract / Platform Factory** (`IPlatformServices`, `PlatformServicesFactory`): Encapsulates Windows, Linux, and macOS font discovery, directories, and shell actions.
+
+## Solution Structure
+
+- `src/FileConverter.Core` — Cross-platform (`net10.0`) conversion and PDF operations engine.
+- `src/FileConverter.Windows` — Windows WPF desktop application (`net10.0-windows`) split into focused `Views/`, `ViewModels/`, `Models/`, `Services/`, and `Themes/`.
+- `src/FileConverter.Cli` — Cross-platform CLI tool (`net10.0`).
+- `tests/FileConverter.Core.Tests` — Automated xUnit test suite (21 tests).
+
+## Open-Source Dependencies (Zero License Keys / Zero Known Vulnerabilities)
+
+- **`PDFsharp`** (`6.2.4`, MIT) — PDF generation, graphics drawing, merging, splitting, extraction, and rotation.
+- **`SkiaSharp`** (`4.158.0`, MIT) — Cross-platform image decoding, EXIF auto-orientation, thumbnail generation, and format encoding.
+- **`DocumentFormat.OpenXml`** (`3.5.1`, MIT) — Reading and generating `.docx` and `.pptx` OpenXML packages.
+- **`PdfPig`** (`0.1.16`, Apache-2.0) — Local PDF text extraction (`PDF → TXT` / `PDF → DOCX`).
+- **`System.Security.Cryptography.Pkcs`** (`11.0.0`, MIT) — Patched cryptography dependency.
+
+## Getting Started
+
+### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- Harici kurulum (LibreOffice / MS Office) **gerekmez**.
 
-## Kullanılan NuGet Paketleri (Tamamı Açık Kaynak — Lisans Anahtarsız)
-
-- `PDFsharp` (`6.2.4`, MIT): PDF oluşturma, metin/tablo/görsel çizimi, PDF birleştirme, bölme, sayfa çıkarma ve döndürme.
-- `SkiaSharp` (`4.158.0`, MIT): Görselleri (`PNG`, `JPG`, `WEBP`, `BMP`, `GIF`) okuma, EXIF yön düzeltme ve biçim dönüştürme.
-- `DocumentFormat.OpenXml` (`3.5.1`, MIT): `.docx` ve `.pptx` OpenXML paketlerini doğrudan .NET üzerinden okuma ve oluşturma.
-- `PdfPig` (`0.1.16`, Apache-2.0): PDF dosyalarından yerel metin çıkarma (`PDF → TXT` ve basit `PDF → DOCX`).
-- `System.Security.Cryptography.Pkcs` (`11.0.0`, MIT): Güncel ve güvenlik açığı içermeyen PKCS paketi.
-
-## Çalıştırma ve Test
+### Build, Test, and Run
 
 ```powershell
 dotnet build FileConverter.sln
-dotnet test
+dotnet test FileConverter.sln
 dotnet run --project src/FileConverter.Windows
 ```
 
-### Terminal (CLI — Windows / Ubuntu / macOS)
+### CLI Usage (Windows / Linux / macOS)
 
-```powershell
+```bash
 dotnet run --project src/FileConverter.Cli -- formats
-dotnet run --project src/FileConverter.Cli -- convert rapor.docx --to pdf
-dotnet run --project src/FileConverter.Cli -- convert belge.pdf --to txt
-dotnet run --project src/FileConverter.Cli -- convert belge.pdf --to docx
-dotnet run --project src/FileConverter.Cli -- images-to-pdf foto1.png foto2.jpg
-dotnet run --project src/FileConverter.Cli -- merge a.pdf b.pdf --name Birlesik
-dotnet run --project src/FileConverter.Cli -- extract belge.pdf --pages "1-3, 5"
-dotnet run --project src/FileConverter.Cli -- rotate belge.pdf --degrees 90
+dotnet run --project src/FileConverter.Cli -- convert report.docx --to pdf
+dotnet run --project src/FileConverter.Cli -- convert document.pdf --to txt
+dotnet run --project src/FileConverter.Cli -- convert document.pdf --to docx
+dotnet run --project src/FileConverter.Cli -- images-to-pdf photo1.png photo2.jpg --name Album
+dotnet run --project src/FileConverter.Cli -- merge part1.pdf part2.pdf --name Combined
+dotnet run --project src/FileConverter.Cli -- extract document.pdf --pages "1-3, 5"
+dotnet run --project src/FileConverter.Cli -- rotate document.pdf --degrees 90
 ```
 
-## Desteklenen Biçimler ve PDF Araçları
+## Known Limitations
 
-- **Belge → PDF**: `.docx`, `.pptx`, `.txt`, `.md`, `.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`, `.webp` → `.pdf`
-- **Görsel → Görsel**: `.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`, `.webp` → `.png` / `.jpg` / `.webp`
-- **PDF → Metin / DOCX**: `.pdf` → `.txt` / basit `.docx`
-- **PDF Araçları (`IPdfOperationsService`)**: Sıralamalı PDF birleştirme, sayfalara bölme, sayfa aralığı çıkarma (`1-3, 5`), sayfa döndürme (`90°`/`180°`/`270°`) ve çoklu görseli tek PDF yapma.
-
-## Sınırlar ve Belge Düzeni Notu
-
-- **DOCX ve PPTX yerleşimi:** `.docx` ve `.pptx` dosyaları OpenXML üzerinden okunup yeni bir PDF düzeninde çizilir (PPTX gerçek slayt koordinatlarını kullanır). Karmaşık şablonlar, özel vektör efektleri veya slayt animasyonları değişebilir; önemli belgelerde görsel kontrol önerilir.
-- **PDF → DOCX:** `PdfPig` ile çıkarılan metin düzenlenebilir bir `.docx` belgesine yazılır; karmaşık görsel yerleşim/tablo kopyalaması içermez ve taranmış (OCR gerektiren) PDF'lerde metin çıkaramaz.
-- **Eski Office biçimleri:** `.doc` ve `.ppt` desteklenmez; `.docx` / `.pptx` olarak kaydedilmesi gerekir.
-- **Mevcut dosyaları koruma:** Çıktı klasöründe aynı isimde dosya varsa üzerine yazılmaz; atomik olarak `dosya (1).pdf` şeklinde benzersiz ad ayrılır.
+- **DOCX & PPTX Fidelity:** OpenXML content is rendered directly to PDF via `PDFsharp`. While PPTX preserves slide dimensions, backgrounds, positioned shapes, images, tables, and basic charts, complex custom vector geometry, animations, or intricate Word templates may differ slightly from Microsoft Office.
+- **PDF → DOCX:** Extracts selectable text into an editable `.docx` file; scanned PDFs (requiring OCR) and complex visual layouts are not reconstructed.
+- **Legacy Binary Office Formats:** `.doc` and `.ppt` (Office 97–2003) are not supported; save them as `.docx` or `.pptx` first.
+- **Safe Output Naming:** Existing files are never overwritten; unique filenames (`document (1).pdf`) are reserved atomically.

@@ -201,7 +201,7 @@ namespace FileConverter.Core.Tests
             Assert.True(customService.IsSupported(csvPath, TargetFormat.Pdf));
             ConversionResult result = await customService.ConvertToPdfAsync(csvPath, _tempDir);
             Assert.True(File.Exists(result.OutputPath));
-            Assert.Equal("Özel CSV Dönüştürücü", result.ConverterName);
+            Assert.Equal("Custom CSV Converter", result.ConverterName);
         }
 
         [Fact]
@@ -451,12 +451,12 @@ namespace FileConverter.Core.Tests
             await File.WriteAllTextAsync(txtPath, "Decorator log testi");
 
             await loggedService.ConvertToPdfAsync(txtPath, _tempDir);
-            Assert.Contains(logger.InfoMessages, m => m.Contains("Tamamlandı", StringComparison.Ordinal));
+            Assert.Contains(logger.InfoMessages, m => m.Contains("Completed", StringComparison.Ordinal));
 
-            string missingPath = Path.Combine(_tempDir, "bulunmayan.txt");
+            string missingPath = Path.Combine(_tempDir, "missing_log_file.txt");
             await Assert.ThrowsAsync<FileNotFoundException>(() =>
                 loggedService.ConvertToPdfAsync(missingPath, _tempDir));
-            Assert.Contains(logger.ErrorMessages, m => m.Contains("Başarısız", StringComparison.Ordinal));
+            Assert.Contains(logger.ErrorMessages, m => m.Contains("Failed", StringComparison.Ordinal));
         }
 
         private sealed class InMemoryTestLogger : IConversionLogger
@@ -672,7 +672,7 @@ namespace FileConverter.Core.Tests
 
         private sealed class DummyCsvConverter : DocumentConverterBase
         {
-            public override string Name => "Özel CSV Dönüştürücü";
+            public override string Name => "Custom CSV Converter";
             public override IReadOnlyCollection<string> SupportedInputExtensions => new[] { ".csv" };
             public override IReadOnlyCollection<TargetFormat> SupportedTargetFormats => new[] { TargetFormat.Pdf };
 

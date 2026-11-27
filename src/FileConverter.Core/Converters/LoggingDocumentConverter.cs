@@ -35,23 +35,23 @@ namespace FileConverter.Core.Converters
             CancellationToken cancellationToken = default)
         {
             string fileName = request != null ? Path.GetFileName(request.InputPath) : "(null)";
-            _logger.LogInfo($"Başladı: '{fileName}' -> {request?.TargetFormat} ({_inner.Name})");
+            _logger.LogInfo($"Started: '{fileName}' -> {request?.TargetFormat} ({_inner.Name})");
 
             try
             {
                 ConversionResult result = await _inner.ConvertAsync(request!, cancellationToken).ConfigureAwait(false);
                 _logger.LogInfo(
-                    $"Tamamlandı: '{Path.GetFileName(result.OutputPath)}' ({result.Elapsed.TotalMilliseconds:0} ms, {_inner.Name})");
+                    $"Completed: '{Path.GetFileName(result.OutputPath)}' ({result.Elapsed.TotalMilliseconds:0} ms, {_inner.Name})");
                 return result;
             }
             catch (OperationCanceledException)
             {
-                _logger.LogInfo($"İptal edildi: '{fileName}' ({_inner.Name})");
+                _logger.LogInfo($"Cancelled: '{fileName}' ({_inner.Name})");
                 throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Başarısız: '{fileName}' ({_inner.Name})", ex);
+                _logger.LogError($"Failed: '{fileName}' ({_inner.Name})", ex);
                 throw;
             }
         }

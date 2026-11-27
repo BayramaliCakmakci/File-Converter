@@ -24,7 +24,7 @@ namespace FileConverter.Core.Models
                 TargetFormat.Webp => ".webp",
                 TargetFormat.Txt => ".txt",
                 TargetFormat.Docx => ".docx",
-                _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Bilinmeyen hedef biçim.")
+                _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported target format.")
             };
         }
     }

@@ -13,7 +13,7 @@ namespace FileConverter.Core.Platform
         public string GetDefaultOutputDirectory()
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return Path.Combine(home, "Documents", "DonusturulenDosyalar");
+            return Path.Combine(home, "Documents", "ConvertedFiles");
         }
 
         public string GetLogDirectory()
@@ -63,7 +63,7 @@ namespace FileConverter.Core.Platform
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             {
-                throw new FileNotFoundException("Açılacak dosya bulunamadı.", filePath);
+                throw new FileNotFoundException("File not found.", filePath);
             }
 
             Process.Start(new ProcessStartInfo("xdg-open", filePath)

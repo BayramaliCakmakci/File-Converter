@@ -24,7 +24,7 @@ namespace FileConverter.Core.Infrastructure
         {
             if (string.IsNullOrWhiteSpace(logFilePath))
             {
-                throw new ArgumentException("Log dosya yolu boş olamaz.", nameof(logFilePath));
+                throw new ArgumentException("Log file path cannot be empty.", nameof(logFilePath));
             }
 
             LogFilePath = Path.GetFullPath(logFilePath);

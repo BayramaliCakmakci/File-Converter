@@ -69,7 +69,7 @@ namespace FileConverter.Windows.Views
         public void SyncOutputDirectory(string outputDirectory)
         {
             _outputDirectory = outputDirectory;
-            PdfToolsOutputLabel.Text = "Çıktı klasörü: " + _outputDirectory;
+            PdfToolsOutputLabel.Text = "Output folder: " + _outputDirectory;
         }
 
         public void CancelActiveWork()
@@ -95,8 +95,8 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = true,
-                Title = "Birleştirilecek PDF dosyalarını seç",
-                Filter = "PDF dosyaları (*.pdf)|*.pdf"
+                Title = "Select PDF files to merge",
+                Filter = "PDF files (*.pdf)|*.pdf"
             };
 
             if (dialog.ShowDialog() != true)
@@ -109,13 +109,13 @@ namespace FileConverter.Windows.Views
                 MergeQueue.Add(new PdfQueueItem(file));
             }
 
-            PdfToolsStatusText.Text = $"Birleştirme listesinde {MergeQueue.Count} PDF var.";
+            PdfToolsStatusText.Text = $"{MergeQueue.Count} PDF(s) in merge queue.";
         }
 
         private void ClearMergeList(object sender, RoutedEventArgs e)
         {
             MergeQueue.Clear();
-            PdfToolsStatusText.Text = "Birleştirme listesi temizlendi.";
+            PdfToolsStatusText.Text = "Merge queue cleared.";
         }
 
         private void MoveMergeItemUp(object sender, RoutedEventArgs e)
@@ -159,22 +159,22 @@ namespace FileConverter.Windows.Views
 
             if (MergeQueue.Count < 2)
             {
-                MessageBox.Show("PDF birleştirme için listeye en az iki PDF dosyası eklemelisin.", "Bilgi");
+                MessageBox.Show("Add at least two PDF files to the merge queue.", "Information");
                 return;
             }
 
             await RunPdfOperationAsync(
-                "PDF dosyaları seçtiğin sırayla birleştiriliyor…",
+                "Merging PDF files in selected order…",
                 async token =>
                 {
                     string mergedPath = await _pdfOperationsService.MergePdfsAsync(
                         MergeQueue.Select(q => q.FilePath).ToList(),
                         _outputDirectory,
-                        "BirlestirilmisBelge",
+                        "MergedDocument",
                         token);
-                    return $"Birleştirme tamamlandı: {Path.GetFileName(mergedPath)}";
+                    return $"Merge completed: {Path.GetFileName(mergedPath)}";
                 },
-                "PDF Birleştirme Hatası");
+                "PDF Merge Error");
         }
 
         private void OpenImagesToPdfEditor(object sender, RoutedEventArgs e)
@@ -189,8 +189,8 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = false,
-                Title = "Sayfalara bölünecek PDF dosyasını seç",
-                Filter = "PDF dosyaları (*.pdf)|*.pdf"
+                Title = "Select a PDF file to split",
+                Filter = "PDF files (*.pdf)|*.pdf"
             };
 
             if (dialog.ShowDialog() != true)
@@ -199,16 +199,16 @@ namespace FileConverter.Windows.Views
             }
 
             await RunPdfOperationAsync(
-                "PDF sayfalara bölünüyor…",
+                "Splitting PDF into individual pages…",
                 async token =>
                 {
                     IReadOnlyList<string> pages = await _pdfOperationsService.SplitPdfAsync(
                         dialog.FileName,
                         _outputDirectory,
                         token);
-                    return $"Tamamlandı: {pages.Count} ayrı PDF sayfası oluşturuldu.";
+                    return $"Completed: created {pages.Count} separate PDF page files.";
                 },
-                "PDF Bölme Hatası");
+                "PDF Split Error");
         }
 
         private async void ExtractPages(object sender, RoutedEventArgs e)
@@ -218,15 +218,15 @@ namespace FileConverter.Windows.Views
             string rangeText = PageRangeInput.Text?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(rangeText))
             {
-                MessageBox.Show("Lütfen geçerli bir sayfa aralığı gir (örnek: 1-3, 5).", "Bilgi");
+                MessageBox.Show("Please enter a valid page range (example: 1-3, 5).", "Information");
                 return;
             }
 
             var dialog = new OpenFileDialog
             {
                 Multiselect = false,
-                Title = "Sayfa çıkarılacak PDF dosyasını seç",
-                Filter = "PDF dosyaları (*.pdf)|*.pdf"
+                Title = "Select a PDF file to extract pages from",
+                Filter = "PDF files (*.pdf)|*.pdf"
             };
 
             if (dialog.ShowDialog() != true)
@@ -235,7 +235,7 @@ namespace FileConverter.Windows.Views
             }
 
             await RunPdfOperationAsync(
-                $"Sayfalar çıkarılıyor ({rangeText})…",
+                $"Extracting pages ({rangeText})…",
                 async token =>
                 {
                     string outputPath = await _pdfOperationsService.ExtractPagesAsync(
@@ -243,9 +243,9 @@ namespace FileConverter.Windows.Views
                         rangeText,
                         _outputDirectory,
                         token);
-                    return $"Tamamlandı: {Path.GetFileName(outputPath)}";
+                    return $"Completed: {Path.GetFileName(outputPath)}";
                 },
-                "Sayfa Çıkarma Hatası");
+                "Page Extraction Error");
         }
 
         private async void RotatePdf(object sender, RoutedEventArgs e)
@@ -257,8 +257,8 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = false,
-                Title = $"{degrees}° döndürülecek PDF dosyasını seç",
-                Filter = "PDF dosyaları (*.pdf)|*.pdf"
+                Title = $"Select a PDF file to rotate {degrees}°",
+                Filter = "PDF files (*.pdf)|*.pdf"
             };
 
             if (dialog.ShowDialog() != true)
@@ -267,7 +267,7 @@ namespace FileConverter.Windows.Views
             }
 
             await RunPdfOperationAsync(
-                $"PDF {degrees}° döndürülüyor…",
+                $"Rotating PDF pages by {degrees}°…",
                 async token =>
                 {
                     string outputPath = await _pdfOperationsService.RotatePdfPagesAsync(
@@ -275,9 +275,9 @@ namespace FileConverter.Windows.Views
                         degrees,
                         _outputDirectory,
                         token);
-                    return $"Tamamlandı ({degrees}°): {Path.GetFileName(outputPath)}";
+                    return $"Completed ({degrees}°): {Path.GetFileName(outputPath)}";
                 },
-                "PDF Döndürme Hatası");
+                "PDF Rotation Error");
         }
 
         private async void ConvertPdfToTxt(object sender, RoutedEventArgs e)
@@ -297,8 +297,8 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = false,
-                Title = $"{target.ToString().ToUpperInvariant()} biçimine aktarılacak PDF dosyasını seç",
-                Filter = "PDF dosyaları (*.pdf)|*.pdf"
+                Title = $"Select a PDF file to export as {target.ToString().ToUpperInvariant()}",
+                Filter = "PDF files (*.pdf)|*.pdf"
             };
 
             if (dialog.ShowDialog() != true)
@@ -307,14 +307,14 @@ namespace FileConverter.Windows.Views
             }
 
             await RunPdfOperationAsync(
-                $"PDF metni {target.ToString().ToUpperInvariant()} olarak çıkarılıyor…",
+                $"Extracting PDF text to {target.ToString().ToUpperInvariant()}…",
                 async token =>
                 {
                     var request = new ConversionRequest(dialog.FileName, _outputDirectory, target);
                     ConversionResult result = await _conversionService.ConvertAsync(request, token);
-                    return $"Tamamlandı: {Path.GetFileName(result.OutputPath)} ({result.Elapsed.TotalMilliseconds:0} ms)";
+                    return $"Completed: {Path.GetFileName(result.OutputPath)} ({result.Elapsed.TotalMilliseconds:0} ms)";
                 },
-                "PDF Dönüştürme Hatası");
+                "PDF Export Error");
         }
 
         private async System.Threading.Tasks.Task RunPdfOperationAsync(
@@ -338,11 +338,11 @@ namespace FileConverter.Windows.Views
             }
             catch (OperationCanceledException)
             {
-                PdfToolsStatusText.Text = "İşlem iptal edildi.";
+                PdfToolsStatusText.Text = "Operation cancelled.";
             }
             catch (Exception error)
             {
-                PdfToolsStatusText.Text = "Hata: " + error.Message;
+                PdfToolsStatusText.Text = "Error: " + error.Message;
                 MessageBox.Show(error.Message, errorTitle);
             }
             finally
@@ -382,7 +382,7 @@ namespace FileConverter.Windows.Views
             }
             catch (Exception error)
             {
-                MessageBox.Show(error.Message, "Klasör açılamadı");
+                MessageBox.Show(error.Message, "Unable to Open Folder");
             }
         }
     }

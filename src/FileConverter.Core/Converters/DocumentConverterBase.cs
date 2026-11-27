@@ -77,7 +77,7 @@ namespace FileConverter.Core.Converters
             if (!CanConvert(validatedInput, request.TargetFormat))
             {
                 throw new NotSupportedException(
-                    $"'{Name}' dönüştürücüsü '{Path.GetExtension(validatedInput)}' -> '{request.TargetFormat}' dönüşümünü desteklemiyor.");
+                    $"Converter '{Name}' does not support '{Path.GetExtension(validatedInput)}' -> '{request.TargetFormat}'.");
             }
 
             string validatedOutputDir = PathValidationHelper.EnsureOutputDirectory(request.OutputDirectory);
@@ -114,7 +114,7 @@ namespace FileConverter.Core.Converters
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException || ex is InvalidOperationException))
             {
                 PathValidationHelper.TryDeleteFile(reservedOutputPath);
-                throw new InvalidOperationException($"'{Name}' dönüştürme sırasında hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Conversion failed in '{Name}': {ex.Message}", ex);
             }
             catch
             {

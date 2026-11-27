@@ -61,15 +61,15 @@ namespace FileConverter.Core.Services
         {
             if (string.IsNullOrWhiteSpace(inputPath))
             {
-                throw new ArgumentException("Kaynak dosya yolu boş olamaz.", nameof(inputPath));
+                throw new ArgumentException("Input file path cannot be empty.", nameof(inputPath));
             }
 
             string extension = Path.GetExtension(inputPath).ToLowerInvariant();
             if (extension == ".doc" || extension == ".ppt")
             {
                 throw new NotSupportedException(
-                    $"Eski ikili Office biçimi ({extension.ToUpperInvariant()}) harici motor olmadan desteklenmiyor. " +
-                    "Lütfen dosyayı .docx veya .pptx olarak kaydedip tekrar deneyin.");
+                    $"Legacy binary Office format ({extension.ToUpperInvariant()}) is not supported without an external engine. " +
+                    "Please save the file as .docx or .pptx and try again.");
             }
 
             if (TryResolve(inputPath, targetFormat, out IDocumentConverter? converter) && converter != null)
@@ -80,7 +80,7 @@ namespace FileConverter.Core.Services
             IReadOnlyCollection<string> supported = GetSupportedInputExtensions(targetFormat);
             string supportedList = string.Join(", ", supported.OrderBy(ext => ext));
             throw new NotSupportedException(
-                $"'{extension}' -> '{targetFormat}' dönüşümü desteklenmiyor. Bu hedef için desteklenen uzantılar: {supportedList}");
+                $"Conversion '{extension}' -> '{targetFormat}' is not supported. Supported extensions for this target: {supportedList}");
         }
     }
 }

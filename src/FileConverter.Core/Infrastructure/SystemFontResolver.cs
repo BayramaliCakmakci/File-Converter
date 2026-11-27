@@ -86,7 +86,7 @@ namespace FileConverter.Core.Infrastructure
             if (string.IsNullOrEmpty(fontPath) || !File.Exists(fontPath))
             {
                 throw new FileNotFoundException(
-                    $"PDF oluşturma için '{_platformServices.PlatformName}' sisteminde uygun TrueType yazı tipi bulunamadı: '{faceName}'.");
+                    $"No suitable TrueType font found on '{_platformServices.PlatformName}' for PDF generation: '{faceName}'.");
             }
 
             return File.ReadAllBytes(fontPath);

@@ -10,29 +10,29 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <!-- Başlık -->
+    <!-- Header -->
     <StackPanel Grid.Row="0" Margin="0,0,0,14">
-      <TextBlock Text="Fotoğraf → Tek PDF Düzenleyici" FontSize="24" FontWeight="Bold"
+      <TextBlock Text="Photos → Single PDF Editor" FontSize="24" FontWeight="Bold"
                  Foreground="{DynamicResource TextPrimaryBrush}"/>
-      <TextBlock Text="Fotoğraflarını sürükleyerek sırasını değiştir, ada/tarihe göre sırala, döndür ve tek PDF belgesi oluştur."
+      <TextBlock Text="Drag cards to reorder, sort by name or date, rotate individual pages, and export as one PDF."
                  Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
     </StackPanel>
 
-    <!-- Üst Araç Çubuğu: PDF Adı + Sayfa Düzeni + Sıralama -->
+    <!-- Top Toolbar: PDF Name + Page Layout + Sort -->
     <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="16,12" Margin="0,0,0,14">
       <StackPanel>
         <DockPanel Margin="0,0,0,10">
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button x:Name="AddPhotosButton" Content="+ Fotoğraf ekle"
+            <Button x:Name="AddPhotosButton" Content="+ Add photos"
                     Style="{StaticResource PrimaryButtonStyle}" Click="AddPhotos" Padding="14,7" Margin="0,0,8,0"/>
-            <Button x:Name="ClearPhotosButton" Content="Temizle"
+            <Button x:Name="ClearPhotosButton" Content="Clear"
                     Style="{StaticResource SecondaryButtonStyle}" Click="ClearPhotos" Padding="13,7"/>
           </StackPanel>
 
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="PDF adı:" VerticalAlignment="Center" FontWeight="SemiBold"
+            <TextBlock Text="PDF name:" VerticalAlignment="Center" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
-            <TextBox x:Name="OutputNameInput" Text="GorselBelgesi" Width="210" Padding="9,6" FontSize="13.5"
+            <TextBox x:Name="OutputNameInput" Text="ImageDocument" Width="210" Padding="9,6" FontSize="13.5"
                      Background="{DynamicResource AppBackgroundBrush}"
                      Foreground="{DynamicResource TextPrimaryBrush}"
                      BorderBrush="{DynamicResource CardBorderBrush}"/>
@@ -40,34 +40,34 @@
         </DockPanel>
 
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
-          <TextBlock Text="Sayfa düzeni:" VerticalAlignment="Center" FontWeight="SemiBold"
+          <TextBlock Text="Page layout:" VerticalAlignment="Center" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,0,12,0"/>
-          <RadioButton x:Name="LayoutA4PortraitRadio" GroupName="PhotoPdfLayout" Content="A4 Dikey (Sığdır)" IsChecked="True"
+          <RadioButton x:Name="LayoutA4PortraitRadio" GroupName="PhotoPdfLayout" Content="A4 Portrait (Fit)" IsChecked="True"
                        Style="{StaticResource FormatPillRadioStyle}"/>
-          <RadioButton x:Name="LayoutA4LandscapeRadio" GroupName="PhotoPdfLayout" Content="A4 Yatay (Sığdır)"
+          <RadioButton x:Name="LayoutA4LandscapeRadio" GroupName="PhotoPdfLayout" Content="A4 Landscape (Fit)"
                        Style="{StaticResource FormatPillRadioStyle}"/>
-          <RadioButton x:Name="LayoutOriginalRadio" GroupName="PhotoPdfLayout" Content="Orijinal Boyut"
+          <RadioButton x:Name="LayoutOriginalRadio" GroupName="PhotoPdfLayout" Content="Original Size"
                        Style="{StaticResource FormatPillRadioStyle}"/>
         </StackPanel>
 
         <WrapPanel VerticalAlignment="Center">
-          <TextBlock Text="Sırala:" VerticalAlignment="Center" FontWeight="SemiBold"
+          <TextBlock Text="Sort by:" VerticalAlignment="Center" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,0,12,0"/>
-          <Button x:Name="SortNameAscButton" Content="Ad (A → Z)"
+          <Button x:Name="SortNameAscButton" Content="Name (A → Z)"
                   Style="{StaticResource RowActionButtonStyle}" Click="SortByNameAsc" Margin="0,0,6,0" Padding="11,5"/>
-          <Button x:Name="SortNameDescButton" Content="Ad (Z → A)"
+          <Button x:Name="SortNameDescButton" Content="Name (Z → A)"
                   Style="{StaticResource RowActionButtonStyle}" Click="SortByNameDesc" Margin="0,0,6,0" Padding="11,5"/>
-          <Button x:Name="SortDateAscButton" Content="Tarih (Eski → Yeni)"
+          <Button x:Name="SortDateAscButton" Content="Date (Oldest)"
                   Style="{StaticResource RowActionButtonStyle}" Click="SortByDateAsc" Margin="0,0,6,0" Padding="11,5"/>
-          <Button x:Name="SortDateDescButton" Content="Tarih (Yeni → Eski)"
+          <Button x:Name="SortDateDescButton" Content="Date (Newest)"
                   Style="{StaticResource RowActionButtonStyle}" Click="SortByDateDesc" Margin="0,0,6,0" Padding="11,5"/>
-          <Button x:Name="ReverseOrderButton" Content="⇄ Ters çevir"
+          <Button x:Name="ReverseOrderButton" Content="⇄ Reverse"
                   Style="{StaticResource RowActionButtonStyle}" Click="ReverseOrder" Padding="11,5"/>
         </WrapPanel>
       </StackPanel>
     </Border>
 
-    <!-- Önizlemeli ve Sürüklenebilir Fotoğraf Kartları Izgarası -->
+    <!-- Draggable Photo Cards Grid -->
     <Border Grid.Row="2" x:Name="GalleryDropBorder" Style="{StaticResource CardBorderStyle}"
             Padding="14" Margin="0,0,0,12"
             AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop">
@@ -95,12 +95,11 @@
                         DragLeave="OnPhotoCardDragLeave"
                         Drop="OnPhotoCardDrop">
                   <StackPanel>
-                    <!-- Üst Bilgi: Sayfa Numarası + Açı + Kaldır -->
                     <DockPanel Margin="0,0,0,8">
                       <Button DockPanel.Dock="Right" Content="✕"
                               Style="{StaticResource RowActionButtonStyle}"
                               Tag="{Binding}" Click="RemovePhoto"
-                              Padding="7,2" ToolTip="Bu fotoğrafı kaldır"/>
+                              Padding="7,2" ToolTip="Remove photo"/>
 
                       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Background="{DynamicResource NavActiveBackgroundBrush}"
@@ -117,7 +116,6 @@
                       </StackPanel>
                     </DockPanel>
 
-                    <!-- Fotoğraf Önizleme Çerçevesi -->
                     <Border Height="132" CornerRadius="8" ClipToBounds="True"
                             Background="{DynamicResource CardSurfaceBrush}"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
@@ -130,20 +128,18 @@
                       </Image>
                     </Border>
 
-                    <!-- Dosya Adı -->
                     <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold"
                                Foreground="{DynamicResource TextPrimaryBrush}"
                                TextTrimming="CharacterEllipsis" ToolTip="{Binding FilePath}"
                                Margin="2,0,2,8"/>
 
-                    <!-- Sıralama ve Döndürme Butonları -->
                     <UniformGrid Columns="3">
                       <Button Content="◀" Style="{StaticResource RowActionButtonStyle}"
-                              Tag="{Binding}" Click="MovePhotoLeft" Margin="0,0,4,0" ToolTip="Önceki sıraya al"/>
+                              Tag="{Binding}" Click="MovePhotoLeft" Margin="0,0,4,0" ToolTip="Move left"/>
                       <Button Content="↻ 90°" Style="{StaticResource RowActionButtonStyle}"
-                              Tag="{Binding}" Click="RotatePhoto" Margin="2,0,2,0" ToolTip="Saat yönünde 90° döndür"/>
+                              Tag="{Binding}" Click="RotatePhoto" Margin="2,0,2,0" ToolTip="Rotate 90° clockwise"/>
                       <Button Content="▶" Style="{StaticResource RowActionButtonStyle}"
-                              Tag="{Binding}" Click="MovePhotoRight" Margin="4,0,0,0" ToolTip="Sonraki sıraya al"/>
+                              Tag="{Binding}" Click="MovePhotoRight" Margin="4,0,0,0" ToolTip="Move right"/>
                     </UniformGrid>
                   </StackPanel>
                 </Border>
@@ -152,40 +148,39 @@
           </ItemsControl>
         </ScrollViewer>
 
-        <!-- Boş Durum -->
+        <!-- Empty State -->
         <StackPanel x:Name="EmptyGalleryPanel" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
           <Border Width="54" Height="54" CornerRadius="27" Background="{DynamicResource EmptyStateIconBgBrush}"
                   HorizontalAlignment="Center" Margin="0,0,0,10">
             <TextBlock Text="📸" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-          <TextBlock x:Name="EmptyGalleryTitle" Text="Fotoğraflarını buraya sürükle veya '+ Fotoğraf ekle' butonuna tıkla"
+          <TextBlock x:Name="EmptyGalleryTitle" Text="Drag photos here or click '+ Add photos'"
                      FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-          <TextBlock Text="PNG · JPG · WEBP · BMP · GIF — Kartları sürükleyerek, ◀ / ▶ ile veya ad/tarihe göre sıralayabilirsin."
+          <TextBlock Text="PNG · JPG · WEBP · BMP · GIF — Drag cards to reorder, use ◀ / ▶, or sort by name/date."
                      FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
         </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Alt Eylem Çubuğu -->
+    <!-- Bottom Action Bar -->
     <DockPanel Grid.Row="3">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-        <Button x:Name="OpenLastPdfButton" Content="Oluşan PDF’yi aç"
+        <Button x:Name="OpenLastPdfButton" Content="Open generated PDF"
                 Style="{StaticResource SecondaryButtonStyle}" Click="OpenLastPdf"
                 Visibility="Collapsed" Margin="0,0,8,0"/>
-        <Button Content="Klasörü aç" Style="{StaticResource SecondaryButtonStyle}" Click="OpenOutput"/>
+        <Button Content="Open folder" Style="{StaticResource SecondaryButtonStyle}" Click="OpenOutput"/>
       </StackPanel>
 
       <StackPanel Orientation="Horizontal">
-        <Button x:Name="CreatePdfButton" Content="PDF oluştur"
+        <Button x:Name="CreatePdfButton" Content="Create PDF"
                 Style="{StaticResource PrimaryButtonStyle}" Click="CreatePdf" Margin="0,0,10,0"/>
-        <Button x:Name="CancelCreateButton" Content="İptal" IsEnabled="False"
+        <Button x:Name="CancelCreateButton" Content="Cancel" IsEnabled="False"
                 Style="{StaticResource DangerButtonStyle}" Click="CancelCreate"/>
       </StackPanel>
     </DockPanel>
 
-    <!-- Durum Metni -->
     <TextBlock Grid.Row="4" x:Name="StatusText"
-               Text="Hazır. Fotoğraf kartlarını sürükleyerek yer değiştirebilir veya üstten ad/tarihe göre sıralayabilirsin."
+               Text="Ready. Drag photo cards to reorder or sort them by name/date from the toolbar."
                Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="2,12,0,0"/>
   </Grid>
 </UserControl>

@@ -103,8 +103,8 @@ namespace FileConverter.Windows.Views
             if (CreatePdfButton != null)
             {
                 CreatePdfButton.Content = Photos.Count > 0
-                    ? $"{Photos.Count} sayfalı PDF oluştur"
-                    : "PDF oluştur";
+                    ? $"Create {Photos.Count}-page PDF"
+                    : "Create PDF";
             }
         }
 
@@ -113,8 +113,8 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = true,
-                Title = "PDF'ye eklenecek fotoğrafları seç",
-                Filter = "Görseller (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"
+                Title = "Select photos to include in PDF",
+                Filter = "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"
             };
 
             if (dialog.ShowDialog() == true)
@@ -142,8 +142,8 @@ namespace FileConverter.Windows.Views
                 newlyAdded.Add(item);
             }
 
-            StatusText.Text = $"{Photos.Count} fotoğraf hazır." +
-                              (skipped > 0 ? $" {skipped} desteklenmeyen dosya atlandı." : string.Empty);
+            StatusText.Text = $"{Photos.Count} photo(s) ready." +
+                              (skipped > 0 ? $" {skipped} unsupported file(s) skipped." : string.Empty);
 
             if (_thumbnailService == null || newlyAdded.Count == 0)
             {
@@ -159,7 +159,7 @@ namespace FileConverter.Windows.Views
                 }
                 catch
                 {
-                    // Önizleme üretilemese bile fotoğraf listede kalır.
+                    // Keep the item queued even if thumbnail decoding fails.
                 }
             }
         }
@@ -179,40 +179,38 @@ namespace FileConverter.Windows.Views
             return bitmap;
         }
 
-        // --- Sıralama Butonları ---
-
         private void SortByNameAsc(object sender, RoutedEventArgs e)
         {
             ApplySort(
                 Photos.OrderBy(p => p.Name, NaturalFileNameComparer.Instance),
-                "Fotoğraflar dosya adına göre (A → Z) sıralandı.");
+                "Photos sorted by name (A → Z).");
         }
 
         private void SortByNameDesc(object sender, RoutedEventArgs e)
         {
             ApplySort(
                 Photos.OrderByDescending(p => p.Name, NaturalFileNameComparer.Instance),
-                "Fotoğraflar dosya adına göre (Z → A) sıralandı.");
+                "Photos sorted by name (Z → A).");
         }
 
         private void SortByDateAsc(object sender, RoutedEventArgs e)
         {
             ApplySort(
                 Photos.OrderBy(p => p.LastModified).ThenBy(p => p.Name, NaturalFileNameComparer.Instance),
-                "Fotoğraflar tarihe göre (eskiden yeniye) sıralandı.");
+                "Photos sorted by date (oldest first).");
         }
 
         private void SortByDateDesc(object sender, RoutedEventArgs e)
         {
             ApplySort(
                 Photos.OrderByDescending(p => p.LastModified).ThenBy(p => p.Name, NaturalFileNameComparer.Instance),
-                "Fotoğraflar tarihe göre (yeniden eskiye) sıralandı.");
+                "Photos sorted by date (newest first).");
         }
 
         private void ReverseOrder(object sender, RoutedEventArgs e)
         {
             if (IsBusy || Photos.Count < 2) return;
-            ApplySort(Photos.Reverse(), "Fotoğraf sırası ters çevrildi.");
+            ApplySort(Photos.Reverse(), "Photo order reversed.");
         }
 
         private void ApplySort(IEnumerable<ImagePdfItemViewModel> orderedItems, string statusMessage)
@@ -234,8 +232,6 @@ namespace FileConverter.Windows.Views
 
             StatusText.Text = statusMessage;
         }
-
-        // --- Karttan Karta Sürükle-Bırak Sıralama ---
 
         private void OnPhotoCardMouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -326,7 +322,7 @@ namespace FileConverter.Windows.Views
                     if (oldIndex >= 0 && newIndex >= 0 && oldIndex != newIndex)
                     {
                         Photos.Move(oldIndex, newIndex);
-                        StatusText.Text = $"'{draggedPhoto.Name}' Sayfa {newIndex + 1} konumuna taşındı.";
+                        StatusText.Text = $"Moved '{draggedPhoto.Name}' to Page {newIndex + 1}.";
                     }
 
                     e.Handled = true;
@@ -357,8 +353,6 @@ namespace FileConverter.Windows.Views
 
             return false;
         }
-
-        // --- Tekil Kart Butonları ---
 
         private void MovePhotoLeft(object sender, RoutedEventArgs e)
         {
@@ -401,7 +395,7 @@ namespace FileConverter.Windows.Views
             if (sender is Button btn && btn.Tag is ImagePdfItemViewModel item)
             {
                 Photos.Remove(item);
-                StatusText.Text = Photos.Count == 0 ? "Fotoğraf listesi boş." : $"{Photos.Count} fotoğraf hazır.";
+                StatusText.Text = Photos.Count == 0 ? "Photo list is empty." : $"{Photos.Count} photo(s) ready.";
             }
         }
 
@@ -411,10 +405,8 @@ namespace FileConverter.Windows.Views
             Photos.Clear();
             _lastCreatedPdfPath = null;
             OpenLastPdfButton.Visibility = Visibility.Collapsed;
-            StatusText.Text = "Liste temizlendi.";
+            StatusText.Text = "Photo list cleared.";
         }
-
-        // --- Dışarıdan Dosya Sürükle-Bırak ---
 
         private void OnDragEnter(object sender, DragEventArgs e)
         {
@@ -469,8 +461,6 @@ namespace FileConverter.Windows.Views
                 active ? "DropActiveBorderBrush" : "CardBorderBrush");
         }
 
-        // --- PDF Oluşturma ---
-
         private ImagePdfLayoutMode GetSelectedLayoutMode()
         {
             if (LayoutA4LandscapeRadio.IsChecked == true) return ImagePdfLayoutMode.FitToA4Landscape;
@@ -484,12 +474,12 @@ namespace FileConverter.Windows.Views
 
             if (Photos.Count == 0)
             {
-                StatusText.Text = "PDF oluşturmak için önce en az bir fotoğraf ekle.";
+                StatusText.Text = "Add at least one photo before creating a PDF.";
                 return;
             }
 
             string outputName = string.IsNullOrWhiteSpace(OutputNameInput.Text)
-                ? "GorselBelgesi"
+                ? "ImageDocument"
                 : OutputNameInput.Text.Trim();
 
             ImagePdfLayoutMode layoutMode = GetSelectedLayoutMode();
@@ -503,7 +493,7 @@ namespace FileConverter.Windows.Views
 
             try
             {
-                StatusText.Text = $"{pageInputs.Count} fotoğraf tek PDF belgesinde birleştiriliyor…";
+                StatusText.Text = $"Combining {pageInputs.Count} photo(s) into a single PDF…";
                 string pdfPath = await _pdfOperationsService.MergeImagesToPdfAsync(
                     pageInputs,
                     _outputDirectory,
@@ -513,7 +503,7 @@ namespace FileConverter.Windows.Views
 
                 _lastCreatedPdfPath = pdfPath;
                 OpenLastPdfButton.Visibility = Visibility.Visible;
-                StatusText.Text = $"Tamamlandı: {Path.GetFileName(pdfPath)} ({pageInputs.Count} sayfa)";
+                StatusText.Text = $"Completed: {Path.GetFileName(pdfPath)} ({pageInputs.Count} pages)";
 
                 if (_settings?.OpenFolderAfterConversion == true)
                 {
@@ -522,12 +512,12 @@ namespace FileConverter.Windows.Views
             }
             catch (OperationCanceledException)
             {
-                StatusText.Text = "PDF oluşturma iptal edildi.";
+                StatusText.Text = "PDF creation cancelled.";
             }
             catch (Exception error)
             {
-                StatusText.Text = "Hata: " + error.Message;
-                MessageBox.Show(error.Message, "PDF Oluşturma Hatası");
+                StatusText.Text = "Error: " + error.Message;
+                MessageBox.Show(error.Message, "PDF Creation Error");
             }
             finally
             {
@@ -551,7 +541,7 @@ namespace FileConverter.Windows.Views
             }
             catch (Exception error)
             {
-                MessageBox.Show(error.Message, "PDF açılamadı");
+                MessageBox.Show(error.Message, "Unable to Open PDF");
             }
         }
 
@@ -569,7 +559,7 @@ namespace FileConverter.Windows.Views
             }
             catch (Exception error)
             {
-                MessageBox.Show(error.Message, "Klasör açılamadı");
+                MessageBox.Show(error.Message, "Unable to Open Folder");
             }
         }
 

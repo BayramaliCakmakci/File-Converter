@@ -19,7 +19,7 @@ namespace FileConverter.Core.Converters
         private static readonly string[] Extensions = { ".pdf" };
         private static readonly TargetFormat[] Targets = { TargetFormat.Txt, TargetFormat.Docx };
 
-        public override string Name => "PdfPig PDF -> Metin/DOCX Dönüştürücü";
+        public override string Name => "PdfPig PDF to Text/DOCX Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 
@@ -55,7 +55,7 @@ namespace FileConverter.Core.Converters
             }
             else
             {
-                throw new NotSupportedException($"Desteklenmeyen hedef biçim: {request.TargetFormat}");
+                throw new NotSupportedException($"Unsupported target format: {request.TargetFormat}");
             }
         }
 
@@ -66,7 +66,7 @@ namespace FileConverter.Core.Converters
             {
                 if (pagesText.Count > 1)
                 {
-                    sb.AppendLine($"--- Sayfa {i + 1} ---");
+                    sb.AppendLine($"--- Page {i + 1} ---");
                 }
 
                 sb.AppendLine(pagesText[i].Trim());

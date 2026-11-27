@@ -13,18 +13,18 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Row="0" Margin="0,0,0,16">
-      <TextBlock x:Name="ViewTitle" Text="Belge → PDF Dönüştürücü" FontSize="24" FontWeight="Bold"
+      <TextBlock x:Name="ViewTitle" Text="Document → PDF Converter" FontSize="24" FontWeight="Bold"
                  Foreground="{DynamicResource TextPrimaryBrush}"/>
       <TextBlock x:Name="ViewSubtitle"
-                 Text="DOCX, PPTX, TXT, MD ve görselleri yerel .NET motoruyla PDF’ye dönüştür."
+                 Text="Convert DOCX, PPTX, TXT, MD, and images to PDF locally using pure .NET libraries."
                  Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
     </StackPanel>
 
-    <!-- Görsel Hedef Biçim Seçici -->
+    <!-- Target Image Format Bar -->
     <Border Grid.Row="1" x:Name="ImageTargetBar" Style="{StaticResource CardBorderStyle}"
             Padding="16,11" Margin="0,0,0,14" Visibility="Collapsed">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock Text="Hedef görsel biçimi:" VerticalAlignment="Center" FontWeight="SemiBold"
+        <TextBlock Text="Target image format:" VerticalAlignment="Center" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0"/>
         <RadioButton x:Name="TargetPngRadio" GroupName="ImageTarget" Content="PNG" IsChecked="True"
                      Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
@@ -35,7 +35,7 @@
       </StackPanel>
     </Border>
 
-    <!-- Etkileşimli Sürükle-Bırak Kartı -->
+    <!-- Interactive Drop Zone -->
     <Border Grid.Row="2" x:Name="DropZoneCard" Style="{StaticResource CardBorderStyle}"
             AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop"
             Margin="0,0,0,14">
@@ -57,7 +57,7 @@
             </Viewbox>
           </Border>
 
-          <TextBlock x:Name="DropTitleText" Text="Dosyalarını buraya sürükleyip bırak"
+          <TextBlock x:Name="DropTitleText" Text="Drag and drop your files here"
                      HorizontalAlignment="Center" FontSize="16.5" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}"/>
 
@@ -91,14 +91,14 @@
             </Border>
           </WrapPanel>
 
-          <Button x:Name="AddButton" Content="Bilgisayardan dosya seç"
+          <Button x:Name="AddButton" Content="Browse files"
                   Style="{StaticResource SecondaryButtonStyle}"
                   Click="AddFiles" HorizontalAlignment="Center"/>
         </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Zengin Dosya Listesi + Boş Durum -->
+    <!-- File List + Empty State -->
     <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
       <Grid>
         <ListBox x:Name="FileListBox"
@@ -145,18 +145,18 @@
                 </Border>
 
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                  <Button Content="Aç"
+                  <Button Content="Open"
                           Style="{StaticResource RowActionButtonStyle}"
                           Visibility="{Binding OpenOutputVisibility}"
                           Tag="{Binding}"
                           Click="OpenItemOutput"
                           Margin="0,0,6,0"
-                          ToolTip="Oluşturulan dosyayı aç"/>
+                          ToolTip="Open converted file"/>
                   <Button Content="✕"
                           Style="{StaticResource RowActionButtonStyle}"
                           Tag="{Binding}"
                           Click="RemoveItem"
-                          ToolTip="Listeden kaldır"/>
+                          ToolTip="Remove from list"/>
                 </StackPanel>
               </Grid>
             </DataTemplate>
@@ -171,24 +171,24 @@
                   HorizontalAlignment="Center" Margin="0,0,0,10">
             <TextBlock Text="📂" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-          <TextBlock Text="Henüz dosya eklenmedi" FontSize="15.5" FontWeight="SemiBold"
+          <TextBlock Text="No files added yet" FontSize="15.5" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-          <TextBlock Text="Dönüştürmek istediğin dosyaları yukarıdaki alana sürükle veya dosya seç butonuna tıkla."
+          <TextBlock Text="Drag files into the drop zone above or click Browse files to get started."
                      FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
                      HorizontalAlignment="Center" Margin="0,4,0,0"/>
         </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Çıktı Klasörü + İlerleme Çubuğu -->
+    <!-- Output Folder + ProgressBar -->
     <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,0,0,12">
       <StackPanel>
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button x:Name="FolderButton" Content="Değiştir"
+            <Button x:Name="FolderButton" Content="Change"
                     Style="{StaticResource SecondaryButtonStyle}"
                     Click="ChooseFolder" Padding="13,6" Margin="0,0,8,0"/>
-            <Button Content="Klasörü aç"
+            <Button Content="Open folder"
                     Style="{StaticResource SecondaryButtonStyle}"
                     Click="OpenOutput" Padding="13,6"/>
           </StackPanel>
@@ -214,21 +214,21 @@
       </StackPanel>
     </Border>
 
-    <!-- Eylem Butonları -->
+    <!-- Action Buttons -->
     <StackPanel Grid.Row="5" Orientation="Horizontal">
-      <Button x:Name="ConvertButton" Content="PDF’ye dönüştür"
+      <Button x:Name="ConvertButton" Content="Convert to PDF"
               Style="{StaticResource PrimaryButtonStyle}"
               Click="ConvertFiles" Margin="0,0,10,0"/>
-      <Button x:Name="CancelButton" Content="İptal" IsEnabled="False"
+      <Button x:Name="CancelButton" Content="Cancel" IsEnabled="False"
               Style="{StaticResource DangerButtonStyle}"
               Click="CancelConversion" Margin="0,0,10,0"/>
-      <Button x:Name="ClearButton" Content="Listeyi temizle"
+      <Button x:Name="ClearButton" Content="Clear list"
               Style="{StaticResource SecondaryButtonStyle}"
               Click="ClearFiles"/>
     </StackPanel>
 
     <TextBlock Grid.Row="6" x:Name="Summary"
-               Text="Hazır. Tüm dönüşümler yerel .NET kütüphaneleriyle çalışır; harici program gerekmez."
+               Text="Ready. All conversions run locally in .NET without uploading your files."
                Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="2,14,0,0"/>
   </Grid>
 </UserControl>

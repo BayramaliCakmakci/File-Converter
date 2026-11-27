@@ -51,7 +51,7 @@ namespace FileConverter.Core.Infrastructure
                     {
                         if (data == null)
                         {
-                            throw new InvalidOperationException("Önizleme görseli oluşturulamadı.");
+                            throw new InvalidOperationException("Failed to generate image thumbnail.");
                         }
 
                         return data.ToArray();
@@ -71,14 +71,14 @@ namespace FileConverter.Core.Infrastructure
                     TargetFormat.Png => (SKEncodedImageFormat.Png, 100),
                     TargetFormat.Jpg => (SKEncodedImageFormat.Jpeg, 90),
                     TargetFormat.Webp => (SKEncodedImageFormat.Webp, 85),
-                    _ => throw new NotSupportedException($"Desteklenmeyen hedef görsel biçimi: {targetFormat}")
+                    _ => throw new NotSupportedException($"Unsupported target image format: {targetFormat}")
                 };
 
                 using (SKData? encoded = image.Encode(encodedFormat, quality))
                 {
                     if (encoded == null)
                     {
-                        throw new InvalidOperationException($"Görsel '{targetFormat}' biçimine kodlanamadı.");
+                        throw new InvalidOperationException($"Failed to encode image as '{targetFormat}'.");
                     }
 
                     using (var outputStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -101,7 +101,7 @@ namespace FileConverter.Core.Infrastructure
             {
                 if (pngData == null)
                 {
-                    throw new InvalidOperationException("Görsel PNG biçimine dönüştürülemedi.");
+                    throw new InvalidOperationException("Failed to encode image as PNG.");
                 }
 
                 return pngData.ToArray();
@@ -147,14 +147,14 @@ namespace FileConverter.Core.Infrastructure
             {
                 if (codec == null)
                 {
-                    throw new InvalidOperationException("Görsel dosyası okunamadı veya desteklenmeyen/bozuk bir biçimde.");
+                    throw new InvalidOperationException("Unable to read image file; the format may be unsupported or corrupted.");
                 }
 
                 SKEncodedOrigin origin = codec.EncodedOrigin;
                 SKBitmap? decoded = SKBitmap.Decode(codec);
                 if (decoded == null)
                 {
-                    throw new InvalidOperationException("Görsel dosyası çözümlenemedi.");
+                    throw new InvalidOperationException("Failed to decode image file.");
                 }
 
                 if (origin == SKEncodedOrigin.TopLeft || origin == SKEncodedOrigin.Default)

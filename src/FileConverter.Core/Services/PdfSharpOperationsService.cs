@@ -24,7 +24,7 @@ namespace FileConverter.Core.Services
         public Task<string> MergePdfsAsync(
             IEnumerable<string> inputPdfPaths,
             string outputDirectory,
-            string outputFileName = "BirlestirilmisBelge",
+            string outputFileName = "MergedDocument",
             CancellationToken cancellationToken = default)
         {
             return Task.Run(() => MergeInternal(inputPdfPaths, outputDirectory, outputFileName, cancellationToken), cancellationToken);
@@ -41,7 +41,7 @@ namespace FileConverter.Core.Services
         public Task<string> MergeImagesToPdfAsync(
             IEnumerable<string> imagePaths,
             string outputDirectory,
-            string outputFileName = "GorselBelgesi",
+            string outputFileName = "ImageDocument",
             CancellationToken cancellationToken = default)
         {
             if (imagePaths == null)
@@ -56,7 +56,7 @@ namespace FileConverter.Core.Services
         public Task<string> MergeImagesToPdfAsync(
             IEnumerable<ImagePdfPageInput> pages,
             string outputDirectory,
-            string outputFileName = "GorselBelgesi",
+            string outputFileName = "ImageDocument",
             ImagePdfLayoutMode layoutMode = ImagePdfLayoutMode.OriginalSize,
             CancellationToken cancellationToken = default)
         {
@@ -97,14 +97,14 @@ namespace FileConverter.Core.Services
             List<string> paths = inputPdfPaths.Select(PathValidationHelper.ValidateInputFile).ToList();
             if (paths.Count < 2)
             {
-                throw new ArgumentException("PDF birleştirme için en az iki PDF dosyası seçilmelidir.", nameof(inputPdfPaths));
+                throw new ArgumentException("At least two PDF files must be selected to merge.", nameof(inputPdfPaths));
             }
 
             foreach (string pdfPath in paths)
             {
                 if (!string.Equals(Path.GetExtension(pdfPath), ".pdf", StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new NotSupportedException($"Yalnızca PDF dosyaları birleştirilebilir: '{Path.GetFileName(pdfPath)}'.");
+                    throw new NotSupportedException($"Only PDF files can be merged: '{Path.GetFileName(pdfPath)}'.");
                 }
             }
 
@@ -148,7 +148,7 @@ namespace FileConverter.Core.Services
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException))
             {
                 PathValidationHelper.TryDeleteFile(reservedOutputPath);
-                throw new InvalidOperationException($"PDF birleştirme sırasında hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Failed to merge PDF files: {ex.Message}", ex);
             }
             catch
             {
@@ -165,7 +165,7 @@ namespace FileConverter.Core.Services
             string validatedInput = PathValidationHelper.ValidateInputFile(inputPdfPath);
             if (!string.Equals(Path.GetExtension(validatedInput), ".pdf", StringComparison.OrdinalIgnoreCase))
             {
-                throw new NotSupportedException("Bölme işlemi yalnızca PDF dosyaları için desteklenir.");
+                throw new NotSupportedException("Splitting is only supported for PDF files.");
             }
 
             string validatedOutputDir = PathValidationHelper.EnsureOutputDirectory(outputDirectory);
@@ -182,7 +182,7 @@ namespace FileConverter.Core.Services
 
                         string pageOutputPath = PathValidationHelper.ReserveUniquePdfPath(
                             validatedOutputDir,
-                            $"{baseName}_Sayfa_{pageIndex + 1}");
+                            $"{baseName}_Page_{pageIndex + 1}");
                         reservedFiles.Add(pageOutputPath);
 
                         using (var singlePageDoc = new PdfDocument())
@@ -203,7 +203,7 @@ namespace FileConverter.Core.Services
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException))
             {
                 DeleteAll(reservedFiles);
-                throw new InvalidOperationException($"PDF bölme sırasında hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Failed to split PDF file: {ex.Message}", ex);
             }
             catch
             {
@@ -230,7 +230,7 @@ namespace FileConverter.Core.Services
 
             if (validatedPages.Count == 0)
             {
-                throw new ArgumentException("Tek PDF oluşturmak için en az bir görsel seçilmelidir.", nameof(pages));
+                throw new ArgumentException("At least one image must be selected to create a PDF.", nameof(pages));
             }
 
             foreach (ImagePdfPageInput item in validatedPages)
@@ -238,7 +238,7 @@ namespace FileConverter.Core.Services
                 string ext = Path.GetExtension(item.ImagePath);
                 if (!SupportedImageExtensions.Contains(ext))
                 {
-                    throw new NotSupportedException($"Desteklenmeyen görsel biçimi: '{Path.GetFileName(item.ImagePath)}'.");
+                    throw new NotSupportedException($"Unsupported image format: '{Path.GetFileName(item.ImagePath)}'.");
                 }
             }
 
@@ -313,7 +313,7 @@ namespace FileConverter.Core.Services
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException))
             {
                 PathValidationHelper.TryDeleteFile(reservedOutputPath);
-                throw new InvalidOperationException($"Görseller tek PDF'de birleştirilirken hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Failed to combine images into PDF: {ex.Message}", ex);
             }
             catch
             {
@@ -331,12 +331,12 @@ namespace FileConverter.Core.Services
             string validatedInput = PathValidationHelper.ValidateInputFile(inputPdfPath);
             if (!string.Equals(Path.GetExtension(validatedInput), ".pdf", StringComparison.OrdinalIgnoreCase))
             {
-                throw new NotSupportedException("Sayfa çıkarma yalnızca PDF dosyaları için desteklenir.");
+                throw new NotSupportedException("Page extraction is only supported for PDF files.");
             }
 
             if (string.IsNullOrWhiteSpace(pageRangeExpression))
             {
-                throw new ArgumentException("Sayfa aralığı boş olamaz (örnek: 1-3, 5).", nameof(pageRangeExpression));
+                throw new ArgumentException("Page range cannot be empty (example: 1-3, 5).", nameof(pageRangeExpression));
             }
 
             string validatedOutputDir = PathValidationHelper.EnsureOutputDirectory(outputDirectory);
@@ -351,7 +351,7 @@ namespace FileConverter.Core.Services
                     List<int> pageIndices = ParsePageRanges(pageRangeExpression, inputDocument.PageCount);
                     reservedOutputPath = PathValidationHelper.ReserveUniquePdfPath(
                         validatedOutputDir,
-                        $"{baseName}_SeciliSayfalar");
+                        $"{baseName}_ExtractedPages");
 
                     using (var outputDocument = new PdfDocument())
                     {
@@ -378,7 +378,7 @@ namespace FileConverter.Core.Services
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException))
             {
                 PathValidationHelper.TryDeleteFile(reservedOutputPath);
-                throw new InvalidOperationException($"Sayfa çıkarma sırasında hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Failed to extract PDF pages: {ex.Message}", ex);
             }
             catch
             {
@@ -396,13 +396,13 @@ namespace FileConverter.Core.Services
             string validatedInput = PathValidationHelper.ValidateInputFile(inputPdfPath);
             if (!string.Equals(Path.GetExtension(validatedInput), ".pdf", StringComparison.OrdinalIgnoreCase))
             {
-                throw new NotSupportedException("Döndürme işlemi yalnızca PDF dosyaları için desteklenir.");
+                throw new NotSupportedException("Rotation is only supported for PDF files.");
             }
 
             int normalizedDegrees = ((rotationDegrees % 360) + 360) % 360;
             if (normalizedDegrees != 90 && normalizedDegrees != 180 && normalizedDegrees != 270)
             {
-                throw new ArgumentException("Döndürme açısı 90, 180 veya 270 derece olmalıdır.", nameof(rotationDegrees));
+                throw new ArgumentException("Rotation angle must be 90, 180, or 270 degrees.", nameof(rotationDegrees));
             }
 
             string validatedOutputDir = PathValidationHelper.EnsureOutputDirectory(outputDirectory);
@@ -414,7 +414,7 @@ namespace FileConverter.Core.Services
             {
                 reservedOutputPath = PathValidationHelper.ReserveUniquePdfPath(
                     validatedOutputDir,
-                    $"{baseName}_{normalizedDegrees}Derece");
+                    $"{baseName}_{normalizedDegrees}Deg");
 
                 using (PdfDocument inputDocument = PdfReader.Open(validatedInput, PdfDocumentOpenMode.Import))
                 using (var outputDocument = new PdfDocument())
@@ -442,7 +442,7 @@ namespace FileConverter.Core.Services
             catch (Exception ex) when (!(ex is FileNotFoundException || ex is NotSupportedException || ex is ArgumentException))
             {
                 PathValidationHelper.TryDeleteFile(reservedOutputPath);
-                throw new InvalidOperationException($"PDF döndürme sırasında hata oluştu: {ex.Message}", ex);
+                throw new InvalidOperationException($"Failed to rotate PDF pages: {ex.Message}", ex);
             }
             catch
             {
@@ -466,12 +466,12 @@ namespace FileConverter.Core.Services
                         !int.TryParse(parts[0].Trim(), out int start) ||
                         !int.TryParse(parts[1].Trim(), out int end))
                     {
-                        throw new ArgumentException($"Geçersiz sayfa aralığı ifadesi: '{token}'. Örnek: 1-3, 5.");
+                        throw new ArgumentException($"Invalid page range expression: '{token}'. Example: 1-3, 5.");
                     }
 
                     if (start < 1 || end < start || end > totalPages)
                     {
-                        throw new ArgumentException($"Sayfa aralığı belge sınırları dışında ({start}-{end}). Belge {totalPages} sayfa.");
+                        throw new ArgumentException($"Page range ({start}-{end}) is out of bounds. Document has {totalPages} pages.");
                     }
 
                     for (int page = start; page <= end; page++)
@@ -483,7 +483,7 @@ namespace FileConverter.Core.Services
                 {
                     if (!int.TryParse(token, out int page) || page < 1 || page > totalPages)
                     {
-                        throw new ArgumentException($"Geçersiz sayfa numarası: '{token}'. Belge {totalPages} sayfa.");
+                        throw new ArgumentException($"Invalid page number: '{token}'. Document has {totalPages} pages.");
                     }
 
                     indices.Add(page - 1);
@@ -492,7 +492,7 @@ namespace FileConverter.Core.Services
 
             if (indices.Count == 0)
             {
-                throw new ArgumentException("En az bir geçerli sayfa numarası belirtilmelidir.", nameof(expression));
+                throw new ArgumentException("At least one valid page number must be specified.", nameof(expression));
             }
 
             return indices;

@@ -29,7 +29,7 @@ namespace FileConverter.Core.Converters
             _platformServices = platformServices;
         }
 
-        public override string Name => "OpenXML + PDFsharp PPTX -> PDF Dönüştürücü";
+        public override string Name => "OpenXML + PDFsharp PPTX to PDF Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 
@@ -59,7 +59,7 @@ namespace FileConverter.Core.Converters
                     SlideIdList? slideIdList = presentation?.SlideIdList;
                     if (presentationPart == null || presentation == null || slideIdList == null || !slideIdList.Elements<SlideId>().Any())
                     {
-                        throw new InvalidOperationException("PPTX sunumu geçerli slayt içermiyor.");
+                        throw new InvalidOperationException("PPTX presentation does not contain any valid slides.");
                     }
 
                     (double slideWidthPt, double slideHeightPt) = ResolveSlideDimensions(presentation.SlideSize);
@@ -96,7 +96,7 @@ namespace FileConverter.Core.Converters
             }
             catch (OpenXmlPackageException ex)
             {
-                throw new InvalidOperationException("PPTX dosyası bozuk veya parola korumalı olduğu için açılamadı.", ex);
+                throw new InvalidOperationException("Unable to open PPTX file. It may be corrupted or password-protected.", ex);
             }
         }
 

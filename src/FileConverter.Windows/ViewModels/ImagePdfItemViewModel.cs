@@ -32,7 +32,7 @@ namespace FileConverter.Windows.ViewModels
             }
         }
 
-        public string PageBadgeText => $"Sayfa {PageNumber}";
+        public string PageBadgeText => $"Page {PageNumber}";
 
         public int RotationDegrees
         {

@@ -29,7 +29,7 @@ namespace FileConverter.Core.Converters
             _platformServices = platformServices;
         }
 
-        public override string Name => "OpenXML + PDFsharp DOCX -> PDF Dönüştürücü";
+        public override string Name => "OpenXML + PDFsharp DOCX to PDF Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 
@@ -59,7 +59,7 @@ namespace FileConverter.Core.Converters
                     Body? body = mainPart?.Document?.Body;
                     if (body == null)
                     {
-                        throw new InvalidOperationException("DOCX belgesi geçerli bir gövde (Body) içermiyor.");
+                        throw new InvalidOperationException("DOCX document does not contain a valid body.");
                     }
 
                     RenderHeaderOrFooter(mainPart!.HeaderParts.Select(p => p.Header), writer);
@@ -71,7 +71,7 @@ namespace FileConverter.Core.Converters
             }
             catch (OpenXmlPackageException ex)
             {
-                throw new InvalidOperationException("DOCX dosyası bozuk veya parola korumalı olduğu için açılamadı.", ex);
+                throw new InvalidOperationException("Unable to open DOCX file. It may be corrupted or password-protected.", ex);
             }
         }
 
@@ -346,7 +346,7 @@ namespace FileConverter.Core.Converters
             }
             catch
             {
-                // Desteklenmeyen gömülü vektör görsel (WMF/EMF) varsa belgenin geri kalanını bozmadan atla.
+                // Skip unsupported embedded vector images (e.g., WMF/EMF) without failing the document.
             }
         }
 

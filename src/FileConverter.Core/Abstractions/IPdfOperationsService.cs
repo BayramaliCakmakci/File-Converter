@@ -10,7 +10,7 @@ namespace FileConverter.Core.Abstractions
         Task<string> MergePdfsAsync(
             IEnumerable<string> inputPdfPaths,
             string outputDirectory,
-            string outputFileName = "BirlestirilmisBelge",
+            string outputFileName = "MergedDocument",
             CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<string>> SplitPdfAsync(
@@ -21,13 +21,13 @@ namespace FileConverter.Core.Abstractions
         Task<string> MergeImagesToPdfAsync(
             IEnumerable<string> imagePaths,
             string outputDirectory,
-            string outputFileName = "GorselBelgesi",
+            string outputFileName = "ImageDocument",
             CancellationToken cancellationToken = default);
 
         Task<string> MergeImagesToPdfAsync(
             IEnumerable<ImagePdfPageInput> pages,
             string outputDirectory,
-            string outputFileName = "GorselBelgesi",
+            string outputFileName = "ImageDocument",
             ImagePdfLayoutMode layoutMode = ImagePdfLayoutMode.OriginalSize,
             CancellationToken cancellationToken = default);
 

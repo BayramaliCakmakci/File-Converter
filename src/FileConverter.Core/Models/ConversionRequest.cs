@@ -17,12 +17,12 @@ namespace FileConverter.Core.Models
         {
             if (string.IsNullOrWhiteSpace(inputPath))
             {
-                throw new ArgumentException("Kaynak dosya yolu boş olamaz.", nameof(inputPath));
+                throw new ArgumentException("Input file path cannot be empty.", nameof(inputPath));
             }
 
             if (string.IsNullOrWhiteSpace(outputDirectory))
             {
-                throw new ArgumentException("Çıktı klasörü boş olamaz.", nameof(outputDirectory));
+                throw new ArgumentException("Output directory cannot be empty.", nameof(outputDirectory));
             }
 
             InputPath = inputPath;

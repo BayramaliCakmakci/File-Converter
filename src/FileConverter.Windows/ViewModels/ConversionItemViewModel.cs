@@ -89,11 +89,11 @@ namespace FileConverter.Windows.ViewModels
 
         public string StateBadgeText => _state switch
         {
-            ConversionItemState.Running => "İşleniyor",
-            ConversionItemState.Completed => "Tamamlandı",
-            ConversionItemState.Cancelled => "İptal",
-            ConversionItemState.Failed => "Hata",
-            _ => "Bekliyor"
+            ConversionItemState.Running => "Processing",
+            ConversionItemState.Completed => "Completed",
+            ConversionItemState.Cancelled => "Cancelled",
+            ConversionItemState.Failed => "Error",
+            _ => "Waiting"
         };
 
         public Brush StateBadgeBackground => _state switch
@@ -118,19 +118,19 @@ namespace FileConverter.Windows.ViewModels
         {
             FilePath = filePath;
             string ext = Path.GetExtension(filePath).TrimStart('.').ToUpperInvariant();
-            ExtensionLabel = string.IsNullOrEmpty(ext) ? "DOSYA" : ext;
+            ExtensionLabel = string.IsNullOrEmpty(ext) ? "FILE" : ext;
 
             (ExtensionBadgeBackground, ExtensionBadgeForeground) = ResolveExtensionColors(ext);
             MetaText = BuildMetaText(filePath);
             _state = ConversionItemState.Pending;
-            _status = "Dönüştürülmeyi bekliyor";
+            _status = "Waiting to convert";
         }
 
         public void ResetToPending()
         {
             OutputPath = null;
             State = ConversionItemState.Pending;
-            Status = "Dönüştürülmeyi bekliyor";
+            Status = "Waiting to convert";
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

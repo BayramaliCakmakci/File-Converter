@@ -14,7 +14,7 @@ namespace FileConverter.Core.Platform
         {
             return Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "DonusturulenDosyalar");
+                "ConvertedFiles");
         }
 
         public string GetLogDirectory()
@@ -63,7 +63,7 @@ namespace FileConverter.Core.Platform
         {
             if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
             {
-                throw new FileNotFoundException("Açılacak dosya bulunamadı.", filePath);
+                throw new FileNotFoundException("File not found.", filePath);
             }
 
             Process.Start(new ProcessStartInfo(filePath)

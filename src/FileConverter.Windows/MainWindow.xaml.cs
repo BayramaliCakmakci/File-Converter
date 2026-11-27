@@ -132,8 +132,8 @@ namespace FileConverter.Windows
                 ImagesToPdfViewControl.CancelActiveWork();
                 PdfToolsViewControl.CancelActiveWork();
                 MessageBox.Show(
-                    "Aktif işlem durduruluyor. Durduktan sonra pencereyi kapatabilirsin.",
-                    "İşlem Devam Ediyor");
+                    "An operation is currently stopping. You can close the window once it finishes.",
+                    "Operation In Progress");
             }
         }
     }

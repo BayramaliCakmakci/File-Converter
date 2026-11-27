@@ -22,7 +22,7 @@ namespace FileConverter.Core.Platform
                 return new LinuxPlatformServices();
             }
 
-            throw new PlatformNotSupportedException("Mevcut işletim sistemi desteklenmiyor.");
+            throw new PlatformNotSupportedException("Current operating system is not supported.");
         }
     }
 }

@@ -11,42 +11,42 @@
     </Grid.RowDefinitions>
 
     <StackPanel Grid.Row="0" Margin="0,0,0,20">
-      <TextBlock Text="Ayarlar" FontSize="24" FontWeight="Bold"
+      <TextBlock Text="Settings" FontSize="24" FontWeight="Bold"
                  Foreground="{DynamicResource TextPrimaryBrush}"/>
-      <TextBlock Text="Tema, varsayılan çıktı klasörü ve dönüşüm davranışlarını buradan özelleştir."
+      <TextBlock Text="Customize theme appearance, default output folder, and post-conversion behavior."
                  Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
     </StackPanel>
 
-    <!-- Tema Kartı -->
+    <!-- Appearance Card -->
     <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-          <RadioButton x:Name="LightThemeRadio" GroupName="AppTheme" Content="☀ Açık Tema"
+          <RadioButton x:Name="LightThemeRadio" GroupName="AppTheme" Content="☀ Light Theme"
                        Style="{StaticResource FormatPillRadioStyle}" Checked="OnThemeRadioChanged"/>
-          <RadioButton x:Name="DarkThemeRadio" GroupName="AppTheme" Content="🌙 Koyu Tema"
+          <RadioButton x:Name="DarkThemeRadio" GroupName="AppTheme" Content="🌙 Dark Theme"
                        Style="{StaticResource FormatPillRadioStyle}" Margin="0" Checked="OnThemeRadioChanged"/>
         </StackPanel>
         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Text="Uygulama Teması" FontSize="16" FontWeight="SemiBold"
+          <TextBlock Text="Application Theme" FontSize="16" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock Text="Açık ve koyu mod arasında anında geçiş yap; tercihin otomatik kaydedilir."
+          <TextBlock Text="Switch instantaneously between light and dark themes; your preference is saved automatically."
                      Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,0"/>
         </StackPanel>
       </DockPanel>
     </Border>
 
-    <!-- Varsayılan Çıktı Klasörü Kartı -->
+    <!-- Default Output Folder Card -->
     <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
       <StackPanel>
-        <TextBlock Text="Varsayılan Çıktı Klasörü" FontSize="16" FontWeight="SemiBold"
+        <TextBlock Text="Default Output Folder" FontSize="16" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextPrimaryBrush}"/>
-        <TextBlock Text="Uygulama her açıldığında dönüştürülen dosyalar bu klasöre kaydedilir."
+        <TextBlock Text="Converted files are saved to this directory by default when the application starts."
                    Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,12"/>
         <DockPanel>
           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button Content="Klasör seç" Style="{StaticResource PrimaryButtonStyle}"
+            <Button Content="Browse folder" Style="{StaticResource PrimaryButtonStyle}"
                     Click="ChooseDefaultFolder" Margin="0,0,8,0" Padding="14,7"/>
-            <Button Content="Varsayılana sıfırla" Style="{StaticResource SecondaryButtonStyle}"
+            <Button Content="Reset to default" Style="{StaticResource SecondaryButtonStyle}"
                     Click="ResetDefaultFolder" Padding="14,7"/>
           </StackPanel>
           <Border Background="{DynamicResource AppBackgroundBrush}"
@@ -59,13 +59,13 @@
       </StackPanel>
     </Border>
 
-    <!-- Dönüşüm Davranışı Kartı -->
+    <!-- Conversion Behavior Card -->
     <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="20">
       <StackPanel>
-        <TextBlock Text="Dönüşüm Davranışı" FontSize="16" FontWeight="SemiBold"
+        <TextBlock Text="Conversion Behavior" FontSize="16" FontWeight="SemiBold"
                    Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
         <CheckBox x:Name="AutoOpenFolderCheckBox"
-                  Content="Dönüştürme veya PDF işlemi tamamlandığında çıktı klasörünü otomatik aç"
+                  Content="Automatically open the output folder after a conversion or PDF operation completes"
                   FontSize="13.5" Checked="OnAutoOpenChanged" Unchecked="OnAutoOpenChanged"/>
         <TextBlock x:Name="SettingsSavedHint"
                    Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,12,0,0"/>

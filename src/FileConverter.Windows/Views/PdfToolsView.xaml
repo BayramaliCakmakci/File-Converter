@@ -3,43 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="0,0,6,0">
-      <!-- Başlık -->
       <StackPanel Margin="0,0,0,18">
-        <TextBlock Text="PDF Araçları" FontSize="24" FontWeight="Bold"
+        <TextBlock Text="PDF Tools" FontSize="24" FontWeight="Bold"
                    Foreground="{DynamicResource TextPrimaryBrush}"/>
-        <TextBlock Text="PDF birleştirme (sıralamalı), sayfa bölme/çıkarma, döndürme, çoklu görselden tek PDF ve PDF → Metin/DOCX."
+        <TextBlock Text="Ordered PDF merging, splitting, page range extraction, rotation, photo-to-PDF editor, and PDF text/DOCX extraction."
                    Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
       </StackPanel>
 
-      <!-- Durum ve Çıktı Klasörü Çubuğu -->
+      <!-- Status & Output Folder Bar -->
       <Border Style="{StaticResource CardBorderStyle}" Padding="14,11" Margin="0,0,0,14">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Klasörü aç"
+          <Button DockPanel.Dock="Right" Content="Open folder"
                   Style="{StaticResource SecondaryButtonStyle}" Click="OpenOutput" Padding="13,6"/>
           <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
             <TextBlock x:Name="PdfToolsOutputLabel" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13.5"/>
-            <TextBlock x:Name="PdfToolsStatusText" Text="Bir PDF aracı seçerek başlayabilirsin."
+            <TextBlock x:Name="PdfToolsStatusText" Text="Select a PDF tool below to begin."
                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,3,0,0"/>
           </StackPanel>
         </DockPanel>
       </Border>
 
-      <!-- 1. Sıralamalı PDF Birleştirme Kartı -->
+      <!-- 1. Ordered PDF Merge Card -->
       <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,0,14">
         <StackPanel>
           <DockPanel Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-              <Button x:Name="AddMergePdfButton" Content="+ PDF ekle"
+              <Button x:Name="AddMergePdfButton" Content="+ Add PDFs"
                       Style="{StaticResource SecondaryButtonStyle}" Click="AddMergePdfs" Padding="12,6" Margin="0,0,8,0"/>
-              <Button x:Name="MergeClearButton" Content="Temizle"
+              <Button x:Name="MergeClearButton" Content="Clear"
                       Style="{StaticResource SecondaryButtonStyle}" Click="ClearMergeList" Padding="12,6" Margin="0,0,8,0"/>
-              <Button x:Name="MergeButton" Content="Sıraya göre birleştir"
+              <Button x:Name="MergeButton" Content="Merge in order"
                       Style="{StaticResource PrimaryButtonStyle}" Click="MergeQueuedPdfs" Padding="14,6"/>
             </StackPanel>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="PDF Birleştir (Sıralamalı)" FontSize="16.5" FontWeight="Bold"
+              <TextBlock Text="Merge PDFs (Ordered)" FontSize="16.5" FontWeight="Bold"
                          Foreground="{DynamicResource TextPrimaryBrush}"/>
-              <TextBlock Text="Birden fazla PDF ekle, ▲ / ▼ ile sırasını ayarla ve tek PDF oluştur."
+              <TextBlock Text="Add multiple PDFs, arrange their order using ▲ / ▼, and merge into a single document."
                          Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,2,0,0"/>
             </StackPanel>
           </DockPanel>
@@ -55,11 +54,11 @@
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="▲" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}"
-                            Click="MoveMergeItemUp" Margin="0,0,4,0" ToolTip="Yukarı taşı"/>
+                            Click="MoveMergeItemUp" Margin="0,0,4,0" ToolTip="Move up"/>
                     <Button Content="▼" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}"
-                            Click="MoveMergeItemDown" Margin="0,0,4,0" ToolTip="Aşağı taşı"/>
+                            Click="MoveMergeItemDown" Margin="0,0,4,0" ToolTip="Move down"/>
                     <Button Content="✕" Style="{StaticResource RowActionButtonStyle}" Tag="{Binding}"
-                            Click="RemoveMergeItem" ToolTip="Kaldır"/>
+                            Click="RemoveMergeItem" ToolTip="Remove"/>
                   </StackPanel>
                   <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center"
                              Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13"
@@ -69,20 +68,20 @@
             </ListBox.ItemTemplate>
           </ListBox>
 
-          <TextBlock x:Name="MergeEmptyHint" Text="Henüz birleştirme listesine PDF eklenmedi."
+          <TextBlock x:Name="MergeEmptyHint" Text="No PDF files added to the merge queue yet."
                      Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="2,4,0,0"/>
         </StackPanel>
       </Border>
 
-      <!-- 2. İkili Araç Kartları (Satır 1: Fotoğraf -> PDF Düzenleyici & PDF Böl/Çıkar) -->
+      <!-- 2. Two-Column Tools Row 1 -->
       <UniformGrid Columns="2" Margin="0,0,0,14">
         <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,7,0">
           <StackPanel>
-            <TextBlock Text="Çoklu Görsel → Tek PDF" FontSize="16.5" FontWeight="Bold"
+            <TextBlock Text="Photos → Single PDF" FontSize="16.5" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Fotoğrafları önizle, sırasını ◀ / ▶ ile ayarla, 90° döndür ve A4/orijinal boyutta tek PDF yap."
+            <TextBlock Text="Preview photos, drag to reorder, sort by name/date, rotate 90°, and export to A4 or original size."
                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,14"/>
-            <Button x:Name="ImagesToPdfButton" Content="Fotoğraf düzenleyiciyi aç"
+            <Button x:Name="ImagesToPdfButton" Content="Open photo editor"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="OpenImagesToPdfEditor" HorizontalAlignment="Left"/>
           </StackPanel>
@@ -90,12 +89,12 @@
 
         <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="7,0,0,0">
           <StackPanel>
-            <TextBlock Text="PDF Böl &amp; Sayfa Aralığı Çıkar" FontSize="16.5" FontWeight="Bold"
+            <TextBlock Text="Split PDF &amp; Extract Page Range" FontSize="16.5" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Tüm sayfaları tek tek ayır veya yalnızca belirttiğin aralıktaki sayfaları (örn. 1-3, 5) çıkar."
+            <TextBlock Text="Split every page into its own PDF or extract only specific pages (e.g. 1-3, 5)."
                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,10"/>
             <DockPanel Margin="0,0,0,10">
-              <TextBlock DockPanel.Dock="Left" Text="Aralık:" VerticalAlignment="Center"
+              <TextBlock DockPanel.Dock="Left" Text="Pages:" VerticalAlignment="Center"
                          Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" Margin="0,0,8,0"/>
               <TextBox x:Name="PageRangeInput" Text="1-2" Padding="8,5" FontSize="13"
                        Background="{DynamicResource AppBackgroundBrush}"
@@ -103,22 +102,22 @@
                        BorderBrush="{DynamicResource CardBorderBrush}"/>
             </DockPanel>
             <StackPanel Orientation="Horizontal">
-              <Button x:Name="ExtractButton" Content="Aralığı çıkar"
+              <Button x:Name="ExtractButton" Content="Extract range"
                       Style="{StaticResource PrimaryButtonStyle}" Click="ExtractPages" Padding="13,7" Margin="0,0,8,0"/>
-              <Button x:Name="SplitButton" Content="Tümünü böl"
+              <Button x:Name="SplitButton" Content="Split all pages"
                       Style="{StaticResource SecondaryButtonStyle}" Click="SplitPdf" Padding="13,7"/>
             </StackPanel>
           </StackPanel>
         </Border>
       </UniformGrid>
 
-      <!-- 3. İkili Araç Kartları (Satır 2: PDF Döndür & PDF -> TXT/DOCX) -->
+      <!-- 3. Two-Column Tools Row 2 -->
       <UniformGrid Columns="2" Margin="0,0,0,8">
         <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="0,0,7,0">
           <StackPanel>
-            <TextBlock Text="PDF Sayfa Döndürme" FontSize="16.5" FontWeight="Bold"
+            <TextBlock Text="Rotate PDF Pages" FontSize="16.5" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Ters veya yan taranmış PDF belgelerinin tüm sayfalarını seçtiğin açıyla döndürür."
+            <TextBlock Text="Rotate all pages of an upside-down or sideways scanned PDF by your chosen angle."
                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,12"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
               <RadioButton x:Name="Rotate90Radio" GroupName="RotateDeg" Content="90°" IsChecked="True"
@@ -128,7 +127,7 @@
               <RadioButton x:Name="Rotate270Radio" GroupName="RotateDeg" Content="270°"
                            Style="{StaticResource FormatPillRadioStyle}"/>
             </StackPanel>
-            <Button x:Name="RotateButton" Content="PDF seç ve döndür"
+            <Button x:Name="RotateButton" Content="Select PDF &amp; rotate"
                     Style="{StaticResource PrimaryButtonStyle}"
                     Click="RotatePdf" HorizontalAlignment="Left"/>
           </StackPanel>
@@ -136,9 +135,9 @@
 
         <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="7,0,0,0">
           <StackPanel>
-            <TextBlock Text="PDF → Metin / DOCX" FontSize="16.5" FontWeight="Bold"
+            <TextBlock Text="PDF → Text / DOCX" FontSize="16.5" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="PdfPig motoruyla PDF içindeki metni yerel olarak TXT veya düzenlenebilir basit DOCX belgesine aktarır."
+            <TextBlock Text="Extract selectable text locally with PdfPig into a plain TXT or editable DOCX document."
                        Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,14"/>
             <StackPanel Orientation="Horizontal">
               <Button x:Name="PdfToTxtButton" Content="PDF → TXT"

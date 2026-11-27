@@ -13,7 +13,7 @@ namespace FileConverter.Core.Converters
         private static readonly string[] Extensions = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp" };
         private static readonly TargetFormat[] Targets = { TargetFormat.Pdf };
 
-        public override string Name => "SkiaSharp + PDFsharp Görsel -> PDF Dönüştürücü";
+        public override string Name => "SkiaSharp + PDFsharp Image to PDF Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 

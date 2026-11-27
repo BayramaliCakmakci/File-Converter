@@ -23,7 +23,7 @@ namespace FileConverter.Core.Converters
             _platformServices = platformServices;
         }
 
-        public override string Name => "PDFsharp Metin -> PDF Dönüştürücü";
+        public override string Name => "PDFsharp Text to PDF Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 

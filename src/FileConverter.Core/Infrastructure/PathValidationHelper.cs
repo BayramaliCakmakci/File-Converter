@@ -9,13 +9,13 @@ namespace FileConverter.Core.Infrastructure
         {
             if (string.IsNullOrWhiteSpace(inputPath))
             {
-                throw new ArgumentException("Kaynak dosya yolu boş olamaz.", nameof(inputPath));
+                throw new ArgumentException("Input file path cannot be empty.", nameof(inputPath));
             }
 
             string fullPath = Path.GetFullPath(inputPath);
             if (!File.Exists(fullPath))
             {
-                throw new FileNotFoundException("Kaynak dosya bulunamadı.", fullPath);
+                throw new FileNotFoundException("Input file not found.", fullPath);
             }
 
             return fullPath;
@@ -25,7 +25,7 @@ namespace FileConverter.Core.Infrastructure
         {
             if (string.IsNullOrWhiteSpace(outputDirectory))
             {
-                throw new ArgumentException("Çıktı klasörü boş olamaz.", nameof(outputDirectory));
+                throw new ArgumentException("Output directory cannot be empty.", nameof(outputDirectory));
             }
 
             string fullDirectory = Path.GetFullPath(outputDirectory);
@@ -60,7 +60,7 @@ namespace FileConverter.Core.Infrastructure
                 }
                 catch (IOException) when (File.Exists(candidate))
                 {
-                    // Bu dosya adı başka bir işlem tarafından zaten ayrılmış; sıradaki numarayı dene.
+                    // Path was already claimed by another operation; try the next index.
                 }
             }
         }
@@ -91,7 +91,7 @@ namespace FileConverter.Core.Infrastructure
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                return "Belge";
+                return "Document";
             }
 
             char[] invalidChars = Path.GetInvalidFileNameChars();

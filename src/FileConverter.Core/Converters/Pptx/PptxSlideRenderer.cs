@@ -600,7 +600,7 @@ namespace FileConverter.Core.Converters.Pptx
             if (points.Count == 0)
             {
                 var infoFont = new XFont("Segoe UI", 10.0, XFontStyleEx.Italic);
-                graphics.DrawString("[Grafik içeriği]", infoFont, XBrushes.Gray, rect, XStringFormats.Center);
+                graphics.DrawString("[Chart content]", infoFont, XBrushes.Gray, rect, XStringFormats.Center);
                 return;
             }
 
@@ -900,7 +900,7 @@ namespace FileConverter.Core.Converters.Pptx
             }
             catch
             {
-                // WMF/EMF/SVG gibi SkiaSharp tarafından desteklenmeyen bir görsel varsa tüm slaytı bozmadan atla.
+                // Skip image formats unsupported by SkiaSharp (e.g., WMF/EMF/SVG) without failing the slide.
                 return false;
             }
         }

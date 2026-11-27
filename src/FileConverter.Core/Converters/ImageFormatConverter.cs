@@ -10,7 +10,7 @@ namespace FileConverter.Core.Converters
         private static readonly string[] Extensions = { ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp" };
         private static readonly TargetFormat[] Targets = { TargetFormat.Png, TargetFormat.Jpg, TargetFormat.Webp };
 
-        public override string Name => "SkiaSharp Görsel Biçim Dönüştürücü";
+        public override string Name => "SkiaSharp Image Format Converter";
 
         public override IReadOnlyCollection<string> SupportedInputExtensions => Extensions;
 
