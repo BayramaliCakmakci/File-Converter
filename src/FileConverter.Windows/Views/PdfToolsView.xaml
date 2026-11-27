@@ -6,7 +6,7 @@
       <StackPanel Margin="0,0,0,18">
         <TextBlock Text="PDF Tools" FontSize="24" FontWeight="Bold"
                    Foreground="{DynamicResource TextPrimaryBrush}"/>
-        <TextBlock Text="Ordered PDF merging, splitting, page range extraction, rotation, photo-to-PDF editor, and PDF text/DOCX extraction."
+        <TextBlock Text="Ordered PDF merging, splitting, page range extraction, rotation, photo-to-PDF editor, and selectable PDF-to-Document export."
                    Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
       </StackPanel>
 
@@ -135,15 +135,25 @@
 
         <Border Style="{StaticResource CardBorderStyle}" Padding="18" Margin="7,0,0,0">
           <StackPanel>
-            <TextBlock Text="PDF → Text / DOCX" FontSize="16.5" FontWeight="Bold"
+            <TextBlock Text="PDF → Document" FontSize="16.5" FontWeight="Bold"
                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-            <TextBlock Text="Extract selectable text locally with PdfPig into a plain TXT or editable DOCX document."
-                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,14"/>
+            <TextBlock Text="Select a document type and convert a PDF locally, or open the batch queue."
+                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,6,0,12"/>
+            <StackPanel x:Name="PdfDocFormatPanel" Orientation="Horizontal" Margin="0,0,0,12">
+              <RadioButton x:Name="PdfToolDocxRadio" GroupName="PdfToolsDocTarget" Content="DOCX" IsChecked="True"
+                           Style="{StaticResource FormatPillRadioStyle}" Checked="OnPdfDocumentFormatChanged"/>
+              <RadioButton x:Name="PdfToolPptxRadio" GroupName="PdfToolsDocTarget" Content="PPTX"
+                           Style="{StaticResource FormatPillRadioStyle}" Checked="OnPdfDocumentFormatChanged"/>
+              <RadioButton x:Name="PdfToolMdRadio" GroupName="PdfToolsDocTarget" Content="MD"
+                           Style="{StaticResource FormatPillRadioStyle}" Checked="OnPdfDocumentFormatChanged"/>
+              <RadioButton x:Name="PdfToolTxtRadio" GroupName="PdfToolsDocTarget" Content="TXT"
+                           Style="{StaticResource FormatPillRadioStyle}" Checked="OnPdfDocumentFormatChanged"/>
+            </StackPanel>
             <StackPanel Orientation="Horizontal">
-              <Button x:Name="PdfToTxtButton" Content="PDF → TXT"
-                      Style="{StaticResource PrimaryButtonStyle}" Click="ConvertPdfToTxt" Padding="14,7" Margin="0,0,8,0"/>
-              <Button x:Name="PdfToDocxButton" Content="PDF → DOCX"
-                      Style="{StaticResource SecondaryButtonStyle}" Click="ConvertPdfToDocx" Padding="14,7"/>
+              <Button x:Name="PdfToDocConvertButton" Content="Convert to DOCX"
+                      Style="{StaticResource PrimaryButtonStyle}" Click="ConvertPdfToSelectedDocument" Padding="14,7" Margin="0,0,8,0"/>
+              <Button x:Name="OpenPdfToDocQueueButton" Content="Batch queue"
+                      Style="{StaticResource SecondaryButtonStyle}" Click="OpenPdfToDocumentQueue" Padding="13,7"/>
             </StackPanel>
           </StackPanel>
         </Border>

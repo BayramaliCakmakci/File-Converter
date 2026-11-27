@@ -267,3 +267,18 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` → **0 hata, 0 uyarı**.
 - `dotnet test FileConverter.sln --verbosity normal` → **23/23 test geçti**.
 - `dotnet list FileConverter.sln package --vulnerable --include-transitive` → **0 güvenlik açığı**.
+
+## 27 Kasım 2026 — Seçilebilir hedef biçimli PDF → Document (`DOCX` / `PPTX` / `MD` / `TXT`) aracı
+
+**Araç:** Google Antigravity.
+
+**Kullanıcının yönlendirmesi:** `Document → PDF` aracının karşılığı olarak, belge türünün seçilebildiği `PDF → Document` aracının eklenmesi istendi.
+
+**AI katkısı:**
+- [TargetFormat.cs](src/FileConverter.Core/Models/TargetFormat.cs) içine `Md` ve `Pptx` hedef biçimleri eklendi; [PdfToTextConverter.cs](src/FileConverter.Core/Converters/PdfToTextConverter.cs) Y-koordinatlarına göre satır ve göreli başlık tespiti yapacak ve `DOCX` (stilli Word belgesi), `PPTX` (16:9 tema/düzen yapılı slayt sunumu), `MD` (Markdown) ile `TXT` üretecek şekilde genişletildi.
+- [MainWindow.xaml](src/FileConverter.Windows/MainWindow.xaml), [ConvertView.xaml](src/FileConverter.Windows/Views/ConvertView.xaml) ve [PdfToolsView.xaml](src/FileConverter.Windows/Views/PdfToolsView.xaml) güncellendi: sol **TOOLS** menüsüne `📝 PDF → Document` sekmesi (toplu sürükle-bırak kuyruğu + `DOCX` / `PPTX` / `MD` / `TXT` seçici çubuğu) ve **PDF Tools** ekranına seçilebilir belge türlü `PDF → Document` kartı eklendi.
+- [CliApplication.cs](src/FileConverter.Cli/CliApplication.cs) içine `--to md` ve `--to pptx` desteği, [DocumentConversionTests.cs](tests/FileConverter.Core.Tests/DocumentConversionTests.cs) içine de yapılandırılmış Markdown ve gidiş-dönüş (`PDF → PPTX → PDF`) doğrulama testleri eklendi.
+
+**Doğrulama:**
+- `dotnet build FileConverter.sln -c Release --no-restore` → **0 hata, 0 uyarı**.
+- `dotnet test FileConverter.sln --verbosity normal` → **25/25 test geçti**.

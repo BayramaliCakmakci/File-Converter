@@ -9,7 +9,9 @@ namespace FileConverter.Core.Models
         Jpg,
         Webp,
         Txt,
-        Docx
+        Md,
+        Docx,
+        Pptx
     }
 
     public static class TargetFormatExtensions
@@ -23,7 +25,9 @@ namespace FileConverter.Core.Models
                 TargetFormat.Jpg => ".jpg",
                 TargetFormat.Webp => ".webp",
                 TargetFormat.Txt => ".txt",
+                TargetFormat.Md => ".md",
                 TargetFormat.Docx => ".docx",
+                TargetFormat.Pptx => ".pptx",
                 _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported target format.")
             };
         }

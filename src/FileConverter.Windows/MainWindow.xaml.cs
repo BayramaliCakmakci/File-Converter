@@ -2,10 +2,12 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using FileConverter.Core.Abstractions;
+using FileConverter.Core.Models;
 using FileConverter.Core.Platform;
 using FileConverter.Core.Services;
 using FileConverter.Windows.Models;
 using FileConverter.Windows.Services;
+using FileConverter.Windows.Views;
 
 namespace FileConverter.Windows
 {
@@ -58,6 +60,7 @@ namespace FileConverter.Windows
             ImagesToPdfViewControl.BusyStateChanged += SetNavigationBusy;
             PdfToolsViewControl.BusyStateChanged += SetNavigationBusy;
             PdfToolsViewControl.OpenImagesToPdfRequested += NavigateToImagesToPdf;
+            PdfToolsViewControl.OpenPdfToDocumentRequested += NavigateToPdfToDocument;
             SettingsViewControl.DefaultOutputDirectoryChanged += OnDefaultOutputDirectoryChanged;
 
             _isReady = true;
@@ -66,6 +69,13 @@ namespace FileConverter.Windows
         private void NavigateToImagesToPdf()
         {
             NavImagesToPdf.IsChecked = true;
+        }
+
+        private void NavigateToPdfToDocument(TargetFormat preselectedFormat)
+        {
+            ConvertViewControl.SetMode(ConverterViewMode.PdfToDocument, preselectedFormat);
+            NavPdfToDocument.IsChecked = true;
+            ShowView(ConvertViewControl);
         }
 
         private void OnNavigationChanged(object sender, RoutedEventArgs e)
@@ -77,7 +87,12 @@ namespace FileConverter.Windows
 
             if (NavDocumentToPdf.IsChecked == true)
             {
-                ConvertViewControl.SetImageMode(isImageMode: false);
+                ConvertViewControl.SetMode(ConverterViewMode.DocumentToPdf);
+                ShowView(ConvertViewControl);
+            }
+            else if (NavPdfToDocument.IsChecked == true)
+            {
+                ConvertViewControl.SetMode(ConverterViewMode.PdfToDocument);
                 ShowView(ConvertViewControl);
             }
             else if (NavImagesToPdf.IsChecked == true)
@@ -86,7 +101,7 @@ namespace FileConverter.Windows
             }
             else if (NavImageConvert.IsChecked == true)
             {
-                ConvertViewControl.SetImageMode(isImageMode: true);
+                ConvertViewControl.SetMode(ConverterViewMode.ImageConverter);
                 ShowView(ConvertViewControl);
             }
             else if (NavPdfTools.IsChecked == true)
@@ -110,6 +125,7 @@ namespace FileConverter.Windows
         private void SetNavigationBusy(bool busy)
         {
             NavDocumentToPdf.IsEnabled = !busy;
+            NavPdfToDocument.IsEnabled = !busy;
             NavImagesToPdf.IsEnabled = !busy;
             NavImageConvert.IsEnabled = !busy;
             NavPdfTools.IsEnabled = !busy;

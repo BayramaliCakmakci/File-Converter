@@ -15,6 +15,13 @@ using Microsoft.Win32;
 
 namespace FileConverter.Windows.Views
 {
+    public enum ConverterViewMode
+    {
+        DocumentToPdf,
+        PdfToDocument,
+        ImageConverter
+    }
+
     public partial class ConvertView : UserControl
     {
         private IDocumentConversionService? _conversionService;
@@ -22,7 +29,8 @@ namespace FileConverter.Windows.Views
         private AppSettings? _settings;
 
         private string _outputDirectory = string.Empty;
-        private bool _isImageMode;
+        private ConverterViewMode _mode = ConverterViewMode.DocumentToPdf;
+        private TargetFormat _selectedDocumentFormat = TargetFormat.Docx;
         private TargetFormat _selectedImageFormat = TargetFormat.Png;
         private bool _isInitializing = true;
         private CancellationTokenSource? _cancellation;
@@ -59,16 +67,26 @@ namespace FileConverter.Windows.Views
             UpdateEmptyState();
         }
 
-        public void SetImageMode(bool isImageMode)
+        public void SetMode(ConverterViewMode mode, TargetFormat? preselectedDocumentFormat = null)
         {
-            if (_isImageMode != isImageMode)
+            bool modeChanged = _mode != mode;
+            _mode = mode;
+
+            if (mode == ConverterViewMode.PdfToDocument && preselectedDocumentFormat.HasValue)
             {
-                _isImageMode = isImageMode;
+                ApplyDocumentFormatSelection(preselectedDocumentFormat.Value);
+            }
+
+            if (modeChanged)
+            {
                 Items.Clear();
                 ProgressPanel.Visibility = Visibility.Collapsed;
-                Summary.Text = isImageMode
-                    ? "Image converter mode active. Choose a target format and add images."
-                    : "Document → PDF mode active. Drag and drop or browse for files.";
+                Summary.Text = mode switch
+                {
+                    ConverterViewMode.PdfToDocument => "PDF → Document mode active. Select a document type and add PDF files.",
+                    ConverterViewMode.ImageConverter => "Image converter mode active. Choose a target format and add images.",
+                    _ => "Document → PDF mode active. Drag and drop or browse for files."
+                };
             }
 
             UpdateConversionModeUi();
@@ -85,7 +103,44 @@ namespace FileConverter.Windows.Views
             _cancellation?.Cancel();
         }
 
-        private TargetFormat ActiveTargetFormat => _isImageMode ? _selectedImageFormat : TargetFormat.Pdf;
+        private TargetFormat ActiveTargetFormat => _mode switch
+        {
+            ConverterViewMode.PdfToDocument => _selectedDocumentFormat,
+            ConverterViewMode.ImageConverter => _selectedImageFormat,
+            _ => TargetFormat.Pdf
+        };
+
+        private void ApplyDocumentFormatSelection(TargetFormat format)
+        {
+            bool previousInit = _isInitializing;
+            _isInitializing = true;
+            try
+            {
+                switch (format)
+                {
+                    case TargetFormat.Pptx:
+                        _selectedDocumentFormat = TargetFormat.Pptx;
+                        TargetPptxRadio.IsChecked = true;
+                        break;
+                    case TargetFormat.Md:
+                        _selectedDocumentFormat = TargetFormat.Md;
+                        TargetMdRadio.IsChecked = true;
+                        break;
+                    case TargetFormat.Txt:
+                        _selectedDocumentFormat = TargetFormat.Txt;
+                        TargetTxtRadio.IsChecked = true;
+                        break;
+                    default:
+                        _selectedDocumentFormat = TargetFormat.Docx;
+                        TargetDocxRadio.IsChecked = true;
+                        break;
+                }
+            }
+            finally
+            {
+                _isInitializing = previousInit;
+            }
+        }
 
         private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
@@ -107,24 +162,62 @@ namespace FileConverter.Windows.Views
 
         private void UpdateConversionModeUi()
         {
-            if (_isImageMode)
+            switch (_mode)
             {
-                ViewTitle.Text = "Image Format Converter";
-                ViewSubtitle.Text = "Convert PNG, JPG, WEBP, BMP, and GIF images to your selected target format.";
-                ImageTargetBar.Visibility = Visibility.Visible;
-                DocBadgesPanel.Visibility = Visibility.Collapsed;
-                ImageBadgesPanel.Visibility = Visibility.Visible;
-                ConvertButton.Content = $"Convert to {_selectedImageFormat.ToString().ToUpperInvariant()}";
+                case ConverterViewMode.PdfToDocument:
+                    ViewTitle.Text = "PDF → Document Converter";
+                    ViewSubtitle.Text = "Convert PDF files into editable Word (DOCX), PowerPoint (PPTX), Markdown (MD), or plain text (TXT) documents locally.";
+                    DocumentTargetBar.Visibility = Visibility.Visible;
+                    ImageTargetBar.Visibility = Visibility.Collapsed;
+                    DocBadgesPanel.Visibility = Visibility.Collapsed;
+                    PdfBadgesPanel.Visibility = Visibility.Visible;
+                    ImageBadgesPanel.Visibility = Visibility.Collapsed;
+                    ConvertButton.Content = $"Convert to {_selectedDocumentFormat.ToString().ToUpperInvariant()}";
+                    break;
+
+                case ConverterViewMode.ImageConverter:
+                    ViewTitle.Text = "Image Format Converter";
+                    ViewSubtitle.Text = "Convert PNG, JPG, WEBP, BMP, and GIF images to your selected target format.";
+                    DocumentTargetBar.Visibility = Visibility.Collapsed;
+                    ImageTargetBar.Visibility = Visibility.Visible;
+                    DocBadgesPanel.Visibility = Visibility.Collapsed;
+                    PdfBadgesPanel.Visibility = Visibility.Collapsed;
+                    ImageBadgesPanel.Visibility = Visibility.Visible;
+                    ConvertButton.Content = $"Convert to {_selectedImageFormat.ToString().ToUpperInvariant()}";
+                    break;
+
+                default:
+                    ViewTitle.Text = "Document → PDF Converter";
+                    ViewSubtitle.Text = "Convert DOCX, PPTX, TXT, MD, and images to PDF locally using pure .NET libraries.";
+                    DocumentTargetBar.Visibility = Visibility.Collapsed;
+                    ImageTargetBar.Visibility = Visibility.Collapsed;
+                    DocBadgesPanel.Visibility = Visibility.Visible;
+                    PdfBadgesPanel.Visibility = Visibility.Collapsed;
+                    ImageBadgesPanel.Visibility = Visibility.Collapsed;
+                    ConvertButton.Content = "Convert to PDF";
+                    break;
             }
-            else
+        }
+
+        private void OnDocumentTargetChanged(object sender, RoutedEventArgs e)
+        {
+            if (_isInitializing || IsBusy)
             {
-                ViewTitle.Text = "Document → PDF Converter";
-                ViewSubtitle.Text = "Convert DOCX, PPTX, TXT, MD, and images to PDF locally using pure .NET libraries.";
-                ImageTargetBar.Visibility = Visibility.Collapsed;
-                DocBadgesPanel.Visibility = Visibility.Visible;
-                ImageBadgesPanel.Visibility = Visibility.Collapsed;
-                ConvertButton.Content = "Convert to PDF";
+                return;
             }
+
+            if (TargetDocxRadio.IsChecked == true) _selectedDocumentFormat = TargetFormat.Docx;
+            else if (TargetPptxRadio.IsChecked == true) _selectedDocumentFormat = TargetFormat.Pptx;
+            else if (TargetMdRadio.IsChecked == true) _selectedDocumentFormat = TargetFormat.Md;
+            else if (TargetTxtRadio.IsChecked == true) _selectedDocumentFormat = TargetFormat.Txt;
+
+            foreach (ConversionItemViewModel item in Items)
+            {
+                item.ResetToPending();
+            }
+
+            ProgressPanel.Visibility = Visibility.Collapsed;
+            UpdateConversionModeUi();
         }
 
         private void OnImageTargetChanged(object sender, RoutedEventArgs e)
@@ -149,12 +242,15 @@ namespace FileConverter.Windows.Views
 
         private void AddFiles(object sender, RoutedEventArgs e)
         {
-            string filter = _isImageMode
-                ? "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp"
-                : "Supported files|*.docx;*.pptx;*.txt;*.md;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
-                  "Office documents (*.docx;*.pptx)|*.docx;*.pptx|" +
-                  "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
-                  "Text files (*.txt;*.md)|*.txt;*.md";
+            string filter = _mode switch
+            {
+                ConverterViewMode.PdfToDocument => "PDF files (*.pdf)|*.pdf",
+                ConverterViewMode.ImageConverter => "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp",
+                _ => "Supported files|*.docx;*.pptx;*.txt;*.md;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
+                     "Office documents (*.docx;*.pptx)|*.docx;*.pptx|" +
+                     "Images (*.png;*.jpg;*.webp;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|" +
+                     "Text files (*.txt;*.md)|*.txt;*.md"
+            };
 
             var dialog = new OpenFileDialog
             {
@@ -381,6 +477,7 @@ namespace FileConverter.Windows.Views
             FolderButton.IsEnabled = !busy;
             ConvertButton.IsEnabled = !busy;
             ClearButton.IsEnabled = !busy;
+            DocumentTargetBar.IsEnabled = !busy;
             ImageTargetBar.IsEnabled = !busy;
             CancelButton.IsEnabled = busy;
             BusyStateChanged?.Invoke(busy);

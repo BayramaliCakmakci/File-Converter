@@ -20,20 +20,38 @@
                  Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
     </StackPanel>
 
-    <!-- Target Image Format Bar -->
-    <Border Grid.Row="1" x:Name="ImageTargetBar" Style="{StaticResource CardBorderStyle}"
-            Padding="16,11" Margin="0,0,0,14" Visibility="Collapsed">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock Text="Target image format:" VerticalAlignment="Center" FontWeight="SemiBold"
-                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0"/>
-        <RadioButton x:Name="TargetPngRadio" GroupName="ImageTarget" Content="PNG" IsChecked="True"
-                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
-        <RadioButton x:Name="TargetJpgRadio" GroupName="ImageTarget" Content="JPG"
-                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
-        <RadioButton x:Name="TargetWebpRadio" GroupName="ImageTarget" Content="WEBP"
-                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
-      </StackPanel>
-    </Border>
+    <!-- Target Format Bars (Document or Image) -->
+    <StackPanel Grid.Row="1">
+      <Border x:Name="DocumentTargetBar" Style="{StaticResource CardBorderStyle}"
+              Padding="16,11" Margin="0,0,0,14" Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Target document format:" VerticalAlignment="Center" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0"/>
+          <RadioButton x:Name="TargetDocxRadio" GroupName="DocumentTarget" Content="DOCX" IsChecked="True"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnDocumentTargetChanged"/>
+          <RadioButton x:Name="TargetPptxRadio" GroupName="DocumentTarget" Content="PPTX"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnDocumentTargetChanged"/>
+          <RadioButton x:Name="TargetMdRadio" GroupName="DocumentTarget" Content="MD"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnDocumentTargetChanged"/>
+          <RadioButton x:Name="TargetTxtRadio" GroupName="DocumentTarget" Content="TXT"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnDocumentTargetChanged"/>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="ImageTargetBar" Style="{StaticResource CardBorderStyle}"
+              Padding="16,11" Margin="0,0,0,14" Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Target image format:" VerticalAlignment="Center" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0"/>
+          <RadioButton x:Name="TargetPngRadio" GroupName="ImageTarget" Content="PNG" IsChecked="True"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+          <RadioButton x:Name="TargetJpgRadio" GroupName="ImageTarget" Content="JPG"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+          <RadioButton x:Name="TargetWebpRadio" GroupName="ImageTarget" Content="WEBP"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
 
     <!-- Interactive Drop Zone -->
     <Border Grid.Row="2" x:Name="DropZoneCard" Style="{StaticResource CardBorderStyle}"
@@ -73,6 +91,15 @@
             </Border>
             <Border Style="{StaticResource FormatBadgeStyle}" Background="#F1F5F9">
               <TextBlock Text="TXT · MD" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569"/>
+            </Border>
+          </WrapPanel>
+
+          <WrapPanel x:Name="PdfBadgesPanel" HorizontalAlignment="Center" Margin="0,8,0,12" Visibility="Collapsed">
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#FEE2E2">
+              <TextBlock Text="PDF" FontSize="11.5" FontWeight="SemiBold" Foreground="#B91C1C"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#EBF3FF">
+              <TextBlock Text="→  DOCX · PPTX · MD · TXT" FontSize="11.5" FontWeight="SemiBold" Foreground="#1D4ED8"/>
             </Border>
           </WrapPanel>
 

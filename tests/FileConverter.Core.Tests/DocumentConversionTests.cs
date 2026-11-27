@@ -500,6 +500,92 @@ namespace FileConverter.Core.Tests
         }
 
         [Fact]
+        public async Task PdfToMarkdownAndPptx_ExportsStructuredMarkdownAndRoundTrippableSlides()
+        {
+            string sourceDocx = Path.Combine(_tempDir, "structured_source.docx");
+            using (WordprocessingDocument doc = WordprocessingDocument.Create(sourceDocx, WordprocessingDocumentType.Document))
+            {
+                MainDocumentPart mainPart = doc.AddMainDocumentPart();
+                mainPart.Document = new Document();
+                Body body = mainPart.Document.AppendChild(new Body());
+
+                WordParagraph heading = body.AppendChild(new WordParagraph(
+                    new ParagraphProperties(new ParagraphStyleId { Val = "Heading1" }),
+                    new WordRun(
+                        new DocumentFormat.OpenXml.Wordprocessing.RunProperties(new FontSize { Val = "36" }),
+                        new WordText("Architecture Overview"))));
+
+                body.AppendChild(new WordParagraph(
+                    new WordRun(
+                        new DocumentFormat.OpenXml.Wordprocessing.RunProperties(new FontSize { Val = "22" }),
+                        new WordText("Core module implements Strategy and Decorator patterns."))));
+
+                body.AppendChild(new WordParagraph(
+                    new WordRun(new Break { Type = BreakValues.Page }),
+                    new WordRun(
+                        new DocumentFormat.OpenXml.Wordprocessing.RunProperties(new FontSize { Val = "22" }),
+                        new WordText("Second page summary details."))));
+
+                mainPart.Document.Save();
+            }
+
+            ConversionResult pdfResult = await _conversionService.ConvertToPdfAsync(sourceDocx, _tempDir);
+
+            ConversionResult mdResult = await _conversionService.ConvertAsync(
+                new ConversionRequest(pdfResult.OutputPath, _tempDir, TargetFormat.Md));
+            Assert.True(File.Exists(mdResult.OutputPath));
+            Assert.EndsWith(".md", mdResult.OutputPath, StringComparison.OrdinalIgnoreCase);
+
+            string mdText = await File.ReadAllTextAsync(mdResult.OutputPath);
+            Assert.Contains("## Architecture Overview", mdText, StringComparison.Ordinal);
+            Assert.Contains("Strategy and Decorator", mdText, StringComparison.Ordinal);
+            Assert.Contains("---", mdText, StringComparison.Ordinal);
+            Assert.Contains("Second page summary details.", mdText, StringComparison.Ordinal);
+
+            ConversionResult pptxResult = await _conversionService.ConvertAsync(
+                new ConversionRequest(pdfResult.OutputPath, _tempDir, TargetFormat.Pptx));
+            Assert.True(File.Exists(pptxResult.OutputPath));
+            Assert.EndsWith(".pptx", pptxResult.OutputPath, StringComparison.OrdinalIgnoreCase);
+
+            using (PresentationDocument pptx = PresentationDocument.Open(pptxResult.OutputPath, false))
+            {
+                SlideIdList? slideIds = pptx.PresentationPart?.Presentation?.SlideIdList;
+                Assert.NotNull(slideIds);
+                Assert.Equal(2, slideIds!.Elements<SlideId>().Count());
+            }
+
+            ConversionResult roundTripPdf = await _conversionService.ConvertToPdfAsync(pptxResult.OutputPath, _tempDir);
+            Assert.True(File.Exists(roundTripPdf.OutputPath));
+            using (UglyToad.PdfPig.PdfDocument reopened = UglyToad.PdfPig.PdfDocument.Open(roundTripPdf.OutputPath))
+            {
+                Assert.Equal(2, reopened.NumberOfPages);
+                Assert.Contains("Architecture Overview", reopened.GetPage(1).Text, StringComparison.Ordinal);
+            }
+        }
+
+        [Fact]
+        public async Task CliApplication_ConvertPdfToDocumentFormats_ProducesExpectedOutputs()
+        {
+            string txtPath = Path.Combine(_tempDir, "cli_pdf_src.txt");
+            string outDir = Path.Combine(_tempDir, "cli_doc_out");
+            Directory.CreateDirectory(outDir);
+            await File.WriteAllTextAsync(txtPath, "# Project Plan\nDeliverable milestone one.");
+
+            ConversionResult pdfResult = await _conversionService.ConvertToPdfAsync(txtPath, _tempDir);
+
+            var cli = new FileConverter.Cli.CliApplication(
+                _conversionService,
+                _pdfOperationsService,
+                PlatformServicesFactory.CreateForCurrentOS());
+
+            Assert.Equal(0, await cli.RunAsync(new[] { "convert", pdfResult.OutputPath, "--to", "md", "--out", outDir }));
+            Assert.Equal(0, await cli.RunAsync(new[] { "convert", pdfResult.OutputPath, "--to", "pptx", "--out", outDir }));
+
+            Assert.Single(Directory.GetFiles(outDir, "*.md"));
+            Assert.Single(Directory.GetFiles(outDir, "*.pptx"));
+        }
+
+        [Fact]
         public async Task LoggingDocumentConverter_DecoratorLogsSuccessAndFailure()
         {
             var logger = new InMemoryTestLogger();

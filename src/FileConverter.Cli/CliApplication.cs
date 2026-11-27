@@ -75,7 +75,7 @@ namespace FileConverter.Cli
             (List<string> inputs, Dictionary<string, string> options) = ParseArguments(args, "--to", "--out");
             if (inputs.Count == 0)
             {
-                Console.Error.WriteLine("Usage: fileconverter convert <file1> [file2 ...] [--to pdf|txt|docx|png|jpg|webp] [--out <directory>]");
+                Console.Error.WriteLine("Usage: fileconverter convert <file1> [file2 ...] [--to pdf|docx|pptx|md|txt|png|jpg|webp] [--out <directory>]");
                 return 1;
             }
 
@@ -179,7 +179,7 @@ namespace FileConverter.Cli
             Console.WriteLine("Supported PDF inputs: " + string.Join(", ", _conversionService.SupportedExtensions.OrderBy(e => e)));
             Console.WriteLine("Image converter inputs: .bmp, .gif, .jpeg, .jpg, .png, .webp");
             Console.WriteLine("Image converter outputs: png, jpg, webp");
-            Console.WriteLine("PDF extraction outputs: txt, docx");
+            Console.WriteLine("PDF to document outputs: docx, pptx, md, txt");
         }
 
         private static void PrintHelp()
@@ -187,7 +187,7 @@ namespace FileConverter.Cli
             Console.WriteLine("FileConverter CLI (.NET 10 — Windows / Linux / macOS)");
             Console.WriteLine();
             Console.WriteLine("Commands:");
-            Console.WriteLine("  convert <files...> [--to pdf|txt|docx|png|jpg|webp] [--out <directory>]");
+            Console.WriteLine("  convert <files...> [--to pdf|docx|pptx|md|txt|png|jpg|webp] [--out <directory>]");
             Console.WriteLine("  merge <pdf1> <pdf2...> [--out <directory>] [--name <fileName>]");
             Console.WriteLine("  split <file.pdf> [--out <directory>]");
             Console.WriteLine("  extract <file.pdf> --pages \"1-3,5\" [--out <directory>]");
@@ -247,7 +247,9 @@ namespace FileConverter.Cli
                 "jpg" or "jpeg" => TargetFormat.Jpg,
                 "webp" => TargetFormat.Webp,
                 "txt" => TargetFormat.Txt,
+                "md" or "markdown" => TargetFormat.Md,
                 "docx" => TargetFormat.Docx,
+                "pptx" => TargetFormat.Pptx,
                 _ => throw new ArgumentException($"Unsupported target format: '{raw}'.")
             };
         }

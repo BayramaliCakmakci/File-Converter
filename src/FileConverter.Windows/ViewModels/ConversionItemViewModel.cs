@@ -20,6 +20,8 @@ namespace FileConverter.Windows.ViewModels
         private static readonly Brush DocxBadgeFg = CreateFrozenBrush(29, 78, 216);
         private static readonly Brush PptxBadgeBg = CreateFrozenBrush(255, 241, 230);
         private static readonly Brush PptxBadgeFg = CreateFrozenBrush(194, 65, 12);
+        private static readonly Brush PdfBadgeBg = CreateFrozenBrush(254, 226, 226);
+        private static readonly Brush PdfBadgeFg = CreateFrozenBrush(185, 28, 28);
         private static readonly Brush ImageBadgeBg = CreateFrozenBrush(236, 253, 243);
         private static readonly Brush ImageBadgeFg = CreateFrozenBrush(21, 128, 61);
         private static readonly Brush NeutralBadgeBg = CreateFrozenBrush(241, 245, 249);
@@ -144,6 +146,7 @@ namespace FileConverter.Windows.ViewModels
         {
             return upperExt switch
             {
+                "PDF" => (PdfBadgeBg, PdfBadgeFg),
                 "DOCX" or "DOC" => (DocxBadgeBg, DocxBadgeFg),
                 "PPTX" or "PPT" => (PptxBadgeBg, PptxBadgeFg),
                 "PNG" or "JPG" or "JPEG" or "WEBP" or "BMP" or "GIF" => (ImageBadgeBg, ImageBadgeFg),

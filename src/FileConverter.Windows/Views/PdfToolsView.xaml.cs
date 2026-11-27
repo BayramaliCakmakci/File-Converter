@@ -42,6 +42,8 @@ namespace FileConverter.Windows.Views
 
         public event Action? OpenImagesToPdfRequested;
 
+        public event Action<TargetFormat>? OpenPdfToDocumentRequested;
+
         public PdfToolsView()
         {
             MergeQueue = new ObservableCollection<PdfQueueItem>();
@@ -280,14 +282,33 @@ namespace FileConverter.Windows.Views
                 "PDF Rotation Error");
         }
 
-        private async void ConvertPdfToTxt(object sender, RoutedEventArgs e)
+        private TargetFormat GetSelectedPdfDocumentFormat()
         {
-            await ConvertPdfToFormatAsync(TargetFormat.Txt);
+            if (PdfToolPptxRadio?.IsChecked == true) return TargetFormat.Pptx;
+            if (PdfToolMdRadio?.IsChecked == true) return TargetFormat.Md;
+            if (PdfToolTxtRadio?.IsChecked == true) return TargetFormat.Txt;
+            return TargetFormat.Docx;
         }
 
-        private async void ConvertPdfToDocx(object sender, RoutedEventArgs e)
+        private void OnPdfDocumentFormatChanged(object sender, RoutedEventArgs e)
         {
-            await ConvertPdfToFormatAsync(TargetFormat.Docx);
+            if (PdfToDocConvertButton == null)
+            {
+                return;
+            }
+
+            TargetFormat target = GetSelectedPdfDocumentFormat();
+            PdfToDocConvertButton.Content = $"Convert to {target.ToString().ToUpperInvariant()}";
+        }
+
+        private async void ConvertPdfToSelectedDocument(object sender, RoutedEventArgs e)
+        {
+            await ConvertPdfToFormatAsync(GetSelectedPdfDocumentFormat());
+        }
+
+        private void OpenPdfToDocumentQueue(object sender, RoutedEventArgs e)
+        {
+            OpenPdfToDocumentRequested?.Invoke(GetSelectedPdfDocumentFormat());
         }
 
         private async System.Threading.Tasks.Task ConvertPdfToFormatAsync(TargetFormat target)
@@ -297,7 +318,7 @@ namespace FileConverter.Windows.Views
             var dialog = new OpenFileDialog
             {
                 Multiselect = false,
-                Title = $"Select a PDF file to export as {target.ToString().ToUpperInvariant()}",
+                Title = $"Select a PDF file to convert to {target.ToString().ToUpperInvariant()}",
                 Filter = "PDF files (*.pdf)|*.pdf"
             };
 
@@ -307,7 +328,7 @@ namespace FileConverter.Windows.Views
             }
 
             await RunPdfOperationAsync(
-                $"Extracting PDF text to {target.ToString().ToUpperInvariant()}…",
+                $"Converting PDF to {target.ToString().ToUpperInvariant()}…",
                 async token =>
                 {
                     var request = new ConversionRequest(dialog.FileName, _outputDirectory, target);
@@ -362,8 +383,9 @@ namespace FileConverter.Windows.Views
             ExtractButton.IsEnabled = !busy;
             SplitButton.IsEnabled = !busy;
             RotateButton.IsEnabled = !busy;
-            PdfToTxtButton.IsEnabled = !busy;
-            PdfToDocxButton.IsEnabled = !busy;
+            PdfDocFormatPanel.IsEnabled = !busy;
+            PdfToDocConvertButton.IsEnabled = !busy;
+            OpenPdfToDocQueueButton.IsEnabled = !busy;
             BusyStateChanged?.Invoke(busy);
         }
 
