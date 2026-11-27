@@ -1,0 +1,234 @@
+<UserControl x:Class="FileConverter.Windows.Views.ConvertView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+      <TextBlock x:Name="ViewTitle" Text="Belge → PDF Dönüştürücü" FontSize="24" FontWeight="Bold"
+                 Foreground="{DynamicResource TextPrimaryBrush}"/>
+      <TextBlock x:Name="ViewSubtitle"
+                 Text="DOCX, PPTX, TXT, MD ve görselleri yerel .NET motoruyla PDF’ye dönüştür."
+                 Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
+    </StackPanel>
+
+    <!-- Görsel Hedef Biçim Seçici -->
+    <Border Grid.Row="1" x:Name="ImageTargetBar" Style="{StaticResource CardBorderStyle}"
+            Padding="16,11" Margin="0,0,0,14" Visibility="Collapsed">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="Hedef görsel biçimi:" VerticalAlignment="Center" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0"/>
+        <RadioButton x:Name="TargetPngRadio" GroupName="ImageTarget" Content="PNG" IsChecked="True"
+                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+        <RadioButton x:Name="TargetJpgRadio" GroupName="ImageTarget" Content="JPG"
+                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+        <RadioButton x:Name="TargetWebpRadio" GroupName="ImageTarget" Content="WEBP"
+                     Style="{StaticResource FormatPillRadioStyle}" Checked="OnImageTargetChanged"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Etkileşimli Sürükle-Bırak Kartı -->
+    <Border Grid.Row="2" x:Name="DropZoneCard" Style="{StaticResource CardBorderStyle}"
+            AllowDrop="True" DragEnter="OnDragEnter" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop"
+            Margin="0,0,0,14">
+      <Grid Margin="12">
+        <Rectangle x:Name="DropDashedOutline"
+                   Stroke="{DynamicResource DropIdleBorderBrush}"
+                   StrokeThickness="1.8"
+                   StrokeDashArray="5 4"
+                   RadiusX="10" RadiusY="10"
+                   IsHitTestVisible="False"/>
+
+        <StackPanel HorizontalAlignment="Center" Margin="20,16,20,16">
+          <Border Width="44" Height="44" CornerRadius="22" Background="{DynamicResource DropIconBgBrush}"
+                  HorizontalAlignment="Center" Margin="0,0,0,8">
+            <Viewbox Width="22" Height="22">
+              <Canvas Width="24" Height="24">
+                <Path Fill="{DynamicResource PrimaryBrush}" Data="M11,16 V7.85 L8.4,10.45 L7,9 L12,4 L17,9 L15.6,10.45 L13,7.85 V16 H11 Z M6,20 C5.45,20 4.98,19.8 4.59,19.41 C4.2,19.02 4,18.55 4,18 V15 H6 V18 H18 V15 H20 V18 C20,18.55 19.8,19.02 19.41,19.41 C19.02,19.8 18.55,20 18,20 H6 Z"/>
+              </Canvas>
+            </Viewbox>
+          </Border>
+
+          <TextBlock x:Name="DropTitleText" Text="Dosyalarını buraya sürükleyip bırak"
+                     HorizontalAlignment="Center" FontSize="16.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+          <WrapPanel x:Name="DocBadgesPanel" HorizontalAlignment="Center" Margin="0,8,0,12">
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#EBF3FF">
+              <TextBlock Text="DOCX" FontSize="11.5" FontWeight="SemiBold" Foreground="#1D4ED8"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#FFF1E6">
+              <TextBlock Text="PPTX" FontSize="11.5" FontWeight="SemiBold" Foreground="#C2410C"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#ECFDF3">
+              <TextBlock Text="PNG · JPG · WEBP · BMP · GIF" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#F1F5F9">
+              <TextBlock Text="TXT · MD" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569"/>
+            </Border>
+          </WrapPanel>
+
+          <WrapPanel x:Name="ImageBadgesPanel" HorizontalAlignment="Center" Margin="0,8,0,12" Visibility="Collapsed">
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#ECFDF3">
+              <TextBlock Text="PNG" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#ECFDF3">
+              <TextBlock Text="JPG / JPEG" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#ECFDF3">
+              <TextBlock Text="WEBP" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D"/>
+            </Border>
+            <Border Style="{StaticResource FormatBadgeStyle}" Background="#ECFDF3">
+              <TextBlock Text="BMP · GIF" FontSize="11.5" FontWeight="SemiBold" Foreground="#15803D"/>
+            </Border>
+          </WrapPanel>
+
+          <Button x:Name="AddButton" Content="Bilgisayardan dosya seç"
+                  Style="{StaticResource SecondaryButtonStyle}"
+                  Click="AddFiles" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Zengin Dosya Listesi + Boş Durum -->
+    <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="12" Margin="0,0,0,12">
+      <Grid>
+        <ListBox x:Name="FileListBox"
+                 ItemsSource="{Binding Items}"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Background="{Binding ExtensionBadgeBackground}"
+                        CornerRadius="8" Padding="10,6" Margin="0,0,12,0"
+                        MinWidth="54" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ExtensionLabel}"
+                             Foreground="{Binding ExtensionBadgeForeground}"
+                             FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
+                             Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding MetaText}" FontSize="12"
+                             Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                  <TextBlock Text="{Binding Status}" FontSize="12"
+                             Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                             ToolTip="{Binding Status}"/>
+                </StackPanel>
+
+                <Border Grid.Column="2"
+                        Background="{Binding StateBadgeBackground}"
+                        CornerRadius="12" Padding="10,4" Margin="0,0,10,0"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding StateBadgeText}"
+                             Foreground="{Binding StateBadgeForeground}"
+                             FontSize="11.5" FontWeight="SemiBold"/>
+                </Border>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Content="Aç"
+                          Style="{StaticResource RowActionButtonStyle}"
+                          Visibility="{Binding OpenOutputVisibility}"
+                          Tag="{Binding}"
+                          Click="OpenItemOutput"
+                          Margin="0,0,6,0"
+                          ToolTip="Oluşturulan dosyayı aç"/>
+                  <Button Content="✕"
+                          Style="{StaticResource RowActionButtonStyle}"
+                          Tag="{Binding}"
+                          Click="RemoveItem"
+                          ToolTip="Listeden kaldır"/>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel x:Name="EmptyStatePanel"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                    IsHitTestVisible="False">
+          <Border Width="52" Height="52" CornerRadius="26"
+                  Background="{DynamicResource EmptyStateIconBgBrush}"
+                  HorizontalAlignment="Center" Margin="0,0,0,10">
+            <TextBlock Text="📂" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Henüz dosya eklenmedi" FontSize="15.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
+          <TextBlock Text="Dönüştürmek istediğin dosyaları yukarıdaki alana sürükle veya dosya seç butonuna tıkla."
+                     FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                     HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Çıktı Klasörü + İlerleme Çubuğu -->
+    <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}" Padding="14,10" Margin="0,0,0,12">
+      <StackPanel>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="FolderButton" Content="Değiştir"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Click="ChooseFolder" Padding="13,6" Margin="0,0,8,0"/>
+            <Button Content="Klasörü aç"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Click="OpenOutput" Padding="13,6"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="📁" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="OutputLabel" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13.5"/>
+          </StackPanel>
+        </DockPanel>
+
+        <StackPanel x:Name="ProgressPanel" Margin="0,10,0,0" Visibility="Collapsed">
+          <DockPanel Margin="0,0,0,5">
+            <TextBlock x:Name="ProgressPercentText" DockPanel.Dock="Right"
+                       FontSize="12" FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryBrush}"/>
+            <TextBlock x:Name="ProgressLabel" FontSize="12"
+                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+          </DockPanel>
+          <ProgressBar x:Name="ConversionProgressBar"
+                       Style="{StaticResource ModernProgressBarStyle}"
+                       Minimum="0" Maximum="100" Value="0"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Eylem Butonları -->
+    <StackPanel Grid.Row="5" Orientation="Horizontal">
+      <Button x:Name="ConvertButton" Content="PDF’ye dönüştür"
+              Style="{StaticResource PrimaryButtonStyle}"
+              Click="ConvertFiles" Margin="0,0,10,0"/>
+      <Button x:Name="CancelButton" Content="İptal" IsEnabled="False"
+              Style="{StaticResource DangerButtonStyle}"
+              Click="CancelConversion" Margin="0,0,10,0"/>
+      <Button x:Name="ClearButton" Content="Listeyi temizle"
+              Style="{StaticResource SecondaryButtonStyle}"
+              Click="ClearFiles"/>
+    </StackPanel>
+
+    <TextBlock Grid.Row="6" x:Name="Summary"
+               Text="Hazır. Tüm dönüşümler yerel .NET kütüphaneleriyle çalışır; harici program gerekmez."
+               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="2,14,0,0"/>
+  </Grid>
+</UserControl>

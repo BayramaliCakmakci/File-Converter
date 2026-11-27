@@ -1,0 +1,108 @@
+<Window x:Class="FileConverter.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:FileConverter.Windows.Views"
+        Title="Dosya Dönüştürücü (.NET)"
+        Icon="Assets/app.ico"
+        Width="1080" Height="730" MinWidth="880" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        FontFamily="Segoe UI" FontSize="14"
+        Closing="OnClosing">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="235"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- SOL MENÜ SEKMELERİ (SIDEBAR) -->
+    <Border Grid.Column="0"
+            Background="{DynamicResource SidebarBackgroundBrush}"
+            BorderBrush="{DynamicResource CardBorderBrush}"
+            BorderThickness="0,0,1,0"
+            Padding="16,22,16,20">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,26">
+          <Border Width="38" Height="38" CornerRadius="10" Margin="0,0,11,0" VerticalAlignment="Center">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#2563EB" Offset="0"/>
+                <GradientStop Color="#1D4ED8" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <Viewbox Width="20" Height="20">
+              <Canvas Width="24" Height="24">
+                <Path Fill="White" Data="M6,2 C4.89,2 4,2.89 4,4 L4,20 C4,21.11 4.89,22 6,22 L18,22 C19.11,22 20,21.11 20,20 L20,8 L14,2 L6,2 Z M13,3.5 L18.5,9 L13,9 L13,3.5 Z"/>
+              </Canvas>
+            </Viewbox>
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Dosya Dönüştürücü" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Yerel .NET Motoru" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom">
+          <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="4,8,4,12"/>
+          <RadioButton x:Name="NavSettings" GroupName="MainNav"
+                       Style="{StaticResource SidebarNavButtonStyle}"
+                       Checked="OnNavigationChanged">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="⚙" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Ayarlar" VerticalAlignment="Center"/>
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+
+        <StackPanel>
+          <TextBlock Text="İŞLEMLER" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource TextSecondaryBrush}" Margin="10,0,0,8"/>
+
+          <RadioButton x:Name="NavDocumentToPdf" GroupName="MainNav" IsChecked="True"
+                       Style="{StaticResource SidebarNavButtonStyle}"
+                       Checked="OnNavigationChanged">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="📄" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Belge → PDF" VerticalAlignment="Center"/>
+            </StackPanel>
+          </RadioButton>
+
+          <RadioButton x:Name="NavImagesToPdf" GroupName="MainNav"
+                       Style="{StaticResource SidebarNavButtonStyle}"
+                       Checked="OnNavigationChanged">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="📸" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Fotoğraf → PDF" VerticalAlignment="Center"/>
+            </StackPanel>
+          </RadioButton>
+
+          <RadioButton x:Name="NavImageConvert" GroupName="MainNav"
+                       Style="{StaticResource SidebarNavButtonStyle}"
+                       Checked="OnNavigationChanged">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="🖼" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <TextBlock Text="Görsel Dönüştür" VerticalAlignment="Center"/>
+            </StackPanel>
+          </RadioButton>
+
+          <RadioButton x:Name="NavPdfTools" GroupName="MainNav"
+                       Style="{StaticResource SidebarNavButtonStyle}"
+                       Checked="OnNavigationChanged">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="📑" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <TextBlock Text="PDF Araçları" VerticalAlignment="Center"/>
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- SAĞ İÇERİK ALANI: Ayrıştırılmış UserControl Görünümleri -->
+    <Grid Grid.Column="1" Margin="28,24,28,22">
+      <views:ConvertView x:Name="ConvertViewControl" Visibility="Visible"/>
+      <views:ImagesToPdfView x:Name="ImagesToPdfViewControl" Visibility="Collapsed"/>
+      <views:PdfToolsView x:Name="PdfToolsViewControl" Visibility="Collapsed"/>
+      <views:SettingsView x:Name="SettingsViewControl" Visibility="Collapsed"/>
+    </Grid>
+  </Grid>
+</Window>

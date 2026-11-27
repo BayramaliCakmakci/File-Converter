@@ -1,0 +1,75 @@
+<UserControl x:Class="FileConverter.Windows.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0" Margin="0,0,0,20">
+      <TextBlock Text="Ayarlar" FontSize="24" FontWeight="Bold"
+                 Foreground="{DynamicResource TextPrimaryBrush}"/>
+      <TextBlock Text="Tema, varsayılan çıktı klasörü ve dönüşüm davranışlarını buradan özelleştir."
+                 Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
+    </StackPanel>
+
+    <!-- Tema Kartı -->
+    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <RadioButton x:Name="LightThemeRadio" GroupName="AppTheme" Content="☀ Açık Tema"
+                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnThemeRadioChanged"/>
+          <RadioButton x:Name="DarkThemeRadio" GroupName="AppTheme" Content="🌙 Koyu Tema"
+                       Style="{StaticResource FormatPillRadioStyle}" Margin="0" Checked="OnThemeRadioChanged"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="Uygulama Teması" FontSize="16" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Açık ve koyu mod arasında anında geçiş yap; tercihin otomatik kaydedilir."
+                     Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,0"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Varsayılan Çıktı Klasörü Kartı -->
+    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
+      <StackPanel>
+        <TextBlock Text="Varsayılan Çıktı Klasörü" FontSize="16" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+        <TextBlock Text="Uygulama her açıldığında dönüştürülen dosyalar bu klasöre kaydedilir."
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,12"/>
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Content="Klasör seç" Style="{StaticResource PrimaryButtonStyle}"
+                    Click="ChooseDefaultFolder" Margin="0,0,8,0" Padding="14,7"/>
+            <Button Content="Varsayılana sıfırla" Style="{StaticResource SecondaryButtonStyle}"
+                    Click="ResetDefaultFolder" Padding="14,7"/>
+          </StackPanel>
+          <Border Background="{DynamicResource AppBackgroundBrush}"
+                  BorderBrush="{DynamicResource CardBorderBrush}"
+                  BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,10,0">
+            <TextBlock x:Name="SettingsOutputPathText" VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13"/>
+          </Border>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Dönüşüm Davranışı Kartı -->
+    <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="20">
+      <StackPanel>
+        <TextBlock Text="Dönüşüm Davranışı" FontSize="16" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+        <CheckBox x:Name="AutoOpenFolderCheckBox"
+                  Content="Dönüştürme veya PDF işlemi tamamlandığında çıktı klasörünü otomatik aç"
+                  FontSize="13.5" Checked="OnAutoOpenChanged" Unchecked="OnAutoOpenChanged"/>
+        <TextBlock x:Name="SettingsSavedHint"
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,12,0,0"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>
