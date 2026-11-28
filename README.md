@@ -10,6 +10,7 @@ A privacy-first, local document and image conversion suite written in C# (.NET 1
 - **Image Format Converter:** Accepts `PNG`, `JPG`/`JPEG`, `WEBP`, `BMP`, and `GIF` inputs and converts them to `PNG`, `JPG`, or `WEBP` outputs with automatic EXIF orientation handling.
 - **PDF Tools:** Ordered PDF merging, splitting into individual pages, page range extraction (`1-3, 5`), page rotation (`90°` / `180°` / `270°`), and selectable `PDF → Document` export (`DOCX`, `PPTX`, `MD`, `TXT`).
 - **Modern WPF Desktop App (Windows):** Sidebar navigation, instant Light/Dark theme switching (`DynamicResource`), drag-and-drop queues, batch progress tracking, and persistent JSON settings.
+- **Windows 11 Primary Context Menu (`FileConverter >`):** Pure C# `.NET 10 NativeAOT` `IExplorerCommand` shell extension + Sparse MSIX identity with context-aware actions (instant `Convert to PDF`, `Combine Photos to Single PDF…`, image format conversion, `PDF → DOCX / PPTX / MD / TXT`, and `Merge Selected PDFs…`), manageable directly from **Settings**.
 - **Cross-Platform CLI (Windows / Linux / macOS):** Full command-line interface sharing the same `FileConverter.Core` engine (includes self-contained Linux `SkiaSharp` native assets).
 
 ## Architecture & Design Patterns
@@ -26,6 +27,7 @@ Built with classic object-oriented C# and SOLID principles:
 
 - `src/FileConverter.Core` — Cross-platform (`net10.0`) conversion and PDF operations engine.
 - `src/FileConverter.Windows` — Windows WPF desktop application (`net10.0-windows`) split into focused `Views/`, `ViewModels/`, `Models/`, `Services/`, and `Themes/`.
+- `src/FileConverter.ShellExtension` — Pure C# `.NET 10 NativeAOT` Windows 11 `IExplorerCommand` shell context menu COM extension (`net10.0-windows`).
 - `src/FileConverter.Cli` — Cross-platform CLI tool (`net10.0`).
 - `tests/FileConverter.Core.Tests` — Automated xUnit test suite (25 tests).
 

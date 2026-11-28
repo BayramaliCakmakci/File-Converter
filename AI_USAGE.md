@@ -282,3 +282,14 @@
 **Doğrulama:**
 - `dotnet build FileConverter.sln -c Release --no-restore` → **0 hata, 0 uyarı**.
 - `dotnet test FileConverter.sln --verbosity normal` → **25/25 test geçti**.
+
+## 28 Kasım 2026 — Windows 11 sağ tık menüsü (`FileConverter >`) entegrasyonu
+
+**Araç:** Google Antigravity.
+
+**Kullanıcının yönlendirmesi:** Windows 11 Dosya Gezgini'nde dosyalara sağ tıklandığında ("Daha fazla seçenek göster" altına düşmeden doğrudan ana sağ tık menüsünde) `FileConverter >` açılır alt menüsünün çıkması ve uygulama içinden yönetilebilmesi istendi.
+
+**AI katkısı:**
+- [FileConverter.ShellExtension](src/FileConverter.ShellExtension/NativeComExports.cs) projesi oluşturuldu: `.NET 10 NativeAOT` ile yerel x64 COM sunucusu (`IClassFactory`, `IExplorerCommand`, `IEnumExplorerCommand`) yazıldı; seçili dosya uzantılarına göre bağlama duyarlı alt menü (`Combine Photos to Single PDF…`, `Convert to PDF`, `Convert Image → PNG/JPG/WEBP`, `Convert PDF → DOCX/PPTX/MD/TXT`, `Merge Selected PDFs…`, `Open in FileConverter`) sağlandı.
+- [App.xaml.cs](src/FileConverter.Windows/App.xaml.cs), [ShellLaunchParser.cs](src/FileConverter.Windows/Services/ShellLaunchParser.cs) ve [MainWindow.xaml.cs](src/FileConverter.Windows/MainWindow.xaml.cs) güncellendi: sağ tıktan gelen sessiz hızlı dönüşüm (`quick-convert`, kaynak dosyanın yanına anında çıktı üretir) ve seçili dosyalarla ilgili sekmeyi açma akışları eklendi.
+- [WindowsContextMenuService.cs](src/FileConverter.Windows/Services/WindowsContextMenuService.cs), [SettingsView.xaml](src/FileConverter.Windows/Views/SettingsView.xaml), [AppxManifest.xml](packaging/SparsePackage/AppxManifest.xml) ve [Build-ReleasePackage.ps1](scripts/Build-ReleasePackage.ps1) eklendi: Sparse MSIX paketi üretimi/imzalanması ve **Settings** ekranından tek tıkla sağ tık menüsüne ekleme/kaldırma desteği kuruldu.

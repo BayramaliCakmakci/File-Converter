@@ -13,6 +13,7 @@ namespace FileConverter.Windows.Views
         private IAppSettingsService? _settingsService;
         private IThemeService? _themeService;
         private IPlatformServices? _platformServices;
+        private IContextMenuService? _contextMenuService;
         private AppSettings? _settings;
         private bool _isInitializing = true;
 
@@ -27,11 +28,13 @@ namespace FileConverter.Windows.Views
             IAppSettingsService settingsService,
             IThemeService themeService,
             IPlatformServices platformServices,
+            IContextMenuService contextMenuService,
             AppSettings settings)
         {
             _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
             _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
             _platformServices = platformServices ?? throw new ArgumentNullException(nameof(platformServices));
+            _contextMenuService = contextMenuService ?? throw new ArgumentNullException(nameof(contextMenuService));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
             _isInitializing = true;
@@ -41,6 +44,99 @@ namespace FileConverter.Windows.Views
             SettingsOutputPathText.Text = _settings.DefaultOutputDirectory;
             SettingsSavedHint.Text = "Settings file: " + _settingsService.SettingsFilePath;
             _isInitializing = false;
+
+            RefreshContextMenuStatus();
+        }
+
+        public void RefreshContextMenuStatus()
+        {
+            if (_contextMenuService == null)
+            {
+                return;
+            }
+
+            ContextMenuStatus status = _contextMenuService.GetStatus();
+            if (status.IsWin11SparseRegistered)
+            {
+                ContextMenuStatusText.Text = "Status: Active in Windows 11 primary right-click menu (and classic menu).";
+            }
+            else if (status.IsClassicRegistryRegistered)
+            {
+                ContextMenuStatusText.Text = "Status: Registered in classic right-click menu ('Show more options').";
+            }
+            else
+            {
+                ContextMenuStatusText.Text = "Status: Not registered in Windows Explorer right-click menu.";
+            }
+
+            UnregisterContextMenuButton.IsEnabled = status.IsAnyRegistered;
+        }
+
+        private async void RegisterContextMenu(object sender, RoutedEventArgs e)
+        {
+            if (_contextMenuService == null)
+            {
+                return;
+            }
+
+            SetContextMenuButtonsEnabled(false);
+            ContextMenuStatusText.Text = "Registering Windows Explorer context menu…";
+
+            try
+            {
+                string message = await _contextMenuService.RegisterAsync();
+                RefreshContextMenuStatus();
+                ContextMenuStatusText.Text = message;
+            }
+            catch (Exception ex)
+            {
+                RefreshContextMenuStatus();
+                MessageBox.Show(ex.Message, "Right-Click Menu Registration", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                SetContextMenuButtonsEnabled(true);
+            }
+        }
+
+        private async void UnregisterContextMenu(object sender, RoutedEventArgs e)
+        {
+            if (_contextMenuService == null)
+            {
+                return;
+            }
+
+            SetContextMenuButtonsEnabled(false);
+            ContextMenuStatusText.Text = "Removing context menu registration…";
+
+            try
+            {
+                string message = await _contextMenuService.UnregisterAsync();
+                RefreshContextMenuStatus();
+                ContextMenuStatusText.Text = message;
+            }
+            catch (Exception ex)
+            {
+                RefreshContextMenuStatus();
+                MessageBox.Show(ex.Message, "Right-Click Menu Removal", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                SetContextMenuButtonsEnabled(true);
+            }
+        }
+
+        private void SetContextMenuButtonsEnabled(bool enabled)
+        {
+            RegisterContextMenuButton.IsEnabled = enabled;
+            if (enabled && _contextMenuService != null)
+            {
+                UnregisterContextMenuButton.IsEnabled = _contextMenuService.GetStatus().IsAnyRegistered;
+            }
+            else
+            {
+                UnregisterContextMenuButton.IsEnabled = false;
+            }
         }
 
         private void OnThemeRadioChanged(object sender, RoutedEventArgs e)

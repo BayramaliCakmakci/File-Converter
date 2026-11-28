@@ -123,7 +123,7 @@ namespace FileConverter.Windows.Views
             }
         }
 
-        private async Task AddPhotoPathsAsync(IEnumerable<string> paths)
+        public async Task AddPhotoPathsAsync(IEnumerable<string> paths)
         {
             int skipped = 0;
             var newlyAdded = new List<ImagePdfItemViewModel>();

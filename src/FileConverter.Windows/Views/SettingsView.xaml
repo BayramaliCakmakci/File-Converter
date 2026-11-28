@@ -1,75 +1,93 @@
 <UserControl x:Class="FileConverter.Windows.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
-
-    <StackPanel Grid.Row="0" Margin="0,0,0,20">
-      <TextBlock Text="Settings" FontSize="24" FontWeight="Bold"
-                 Foreground="{DynamicResource TextPrimaryBrush}"/>
-      <TextBlock Text="Customize theme appearance, default output folder, and post-conversion behavior."
-                 Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
-    </StackPanel>
-
-    <!-- Appearance Card -->
-    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-          <RadioButton x:Name="LightThemeRadio" GroupName="AppTheme" Content="☀ Light Theme"
-                       Style="{StaticResource FormatPillRadioStyle}" Checked="OnThemeRadioChanged"/>
-          <RadioButton x:Name="DarkThemeRadio" GroupName="AppTheme" Content="🌙 Dark Theme"
-                       Style="{StaticResource FormatPillRadioStyle}" Margin="0" Checked="OnThemeRadioChanged"/>
-        </StackPanel>
-        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Text="Application Theme" FontSize="16" FontWeight="SemiBold"
-                     Foreground="{DynamicResource TextPrimaryBrush}"/>
-          <TextBlock Text="Switch instantaneously between light and dark themes; your preference is saved automatically."
-                     Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,0"/>
-        </StackPanel>
-      </DockPanel>
-    </Border>
-
-    <!-- Default Output Folder Card -->
-    <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
-      <StackPanel>
-        <TextBlock Text="Default Output Folder" FontSize="16" FontWeight="SemiBold"
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,6,0">
+      <StackPanel Margin="0,0,0,20">
+        <TextBlock Text="Settings" FontSize="24" FontWeight="Bold"
                    Foreground="{DynamicResource TextPrimaryBrush}"/>
-        <TextBlock Text="Converted files are saved to this directory by default when the application starts."
-                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,12"/>
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button Content="Browse folder" Style="{StaticResource PrimaryButtonStyle}"
-                    Click="ChooseDefaultFolder" Margin="0,0,8,0" Padding="14,7"/>
-            <Button Content="Reset to default" Style="{StaticResource SecondaryButtonStyle}"
-                    Click="ResetDefaultFolder" Padding="14,7"/>
-          </StackPanel>
-          <Border Background="{DynamicResource AppBackgroundBrush}"
-                  BorderBrush="{DynamicResource CardBorderBrush}"
-                  BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,10,0">
-            <TextBlock x:Name="SettingsOutputPathText" VerticalAlignment="Center"
-                       Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13"/>
-          </Border>
-        </DockPanel>
+        <TextBlock Text="Customize theme appearance, default output folder, Windows Explorer right-click menu, and post-conversion behavior."
+                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13.5" Margin="0,3,0,0"/>
       </StackPanel>
-    </Border>
 
-    <!-- Conversion Behavior Card -->
-    <Border Grid.Row="3" Style="{StaticResource CardBorderStyle}" Padding="20">
-      <StackPanel>
-        <TextBlock Text="Conversion Behavior" FontSize="16" FontWeight="SemiBold"
-                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-        <CheckBox x:Name="AutoOpenFolderCheckBox"
-                  Content="Automatically open the output folder after a conversion or PDF operation completes"
-                  FontSize="13.5" Checked="OnAutoOpenChanged" Unchecked="OnAutoOpenChanged"/>
-        <TextBlock x:Name="SettingsSavedHint"
-                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,12,0,0"/>
-      </StackPanel>
-    </Border>
-  </Grid>
+      <!-- Appearance Card -->
+      <Border Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+            <RadioButton x:Name="LightThemeRadio" GroupName="AppTheme" Content="☀ Light Theme"
+                         Style="{StaticResource FormatPillRadioStyle}" Checked="OnThemeRadioChanged"/>
+            <RadioButton x:Name="DarkThemeRadio" GroupName="AppTheme" Content="🌙 Dark Theme"
+                         Style="{StaticResource FormatPillRadioStyle}" Margin="0" Checked="OnThemeRadioChanged"/>
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+            <TextBlock Text="Application Theme" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+            <TextBlock Text="Switch instantaneously between light and dark themes; your preference is saved automatically."
+                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,0"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Default Output Folder Card -->
+      <Border Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="Default Output Folder" FontSize="16" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}"/>
+          <TextBlock Text="Converted files are saved to this directory by default when using the desktop interface."
+                     Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,12"/>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Content="Browse folder" Style="{StaticResource PrimaryButtonStyle}"
+                      Click="ChooseDefaultFolder" Margin="0,0,8,0" Padding="14,7"/>
+              <Button Content="Reset to default" Style="{StaticResource SecondaryButtonStyle}"
+                      Click="ResetDefaultFolder" Padding="14,7"/>
+            </StackPanel>
+            <Border Background="{DynamicResource AppBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
+                    BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,10,0">
+              <TextBlock x:Name="SettingsOutputPathText" VerticalAlignment="Center"
+                         Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13"/>
+            </Border>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Windows Explorer Right-Click Menu Integration Card -->
+      <Border Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,14">
+        <StackPanel>
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="RegisterContextMenuButton" Content="Add to right-click menu"
+                      Style="{StaticResource PrimaryButtonStyle}"
+                      Click="RegisterContextMenu" Margin="0,0,8,0" Padding="14,7"/>
+              <Button x:Name="UnregisterContextMenuButton" Content="Remove"
+                      Style="{StaticResource SecondaryButtonStyle}"
+                      Click="UnregisterContextMenu" Padding="14,7"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+              <TextBlock Text="Windows Explorer Right-Click Menu" FontSize="16" FontWeight="SemiBold"
+                         Foreground="{DynamicResource TextPrimaryBrush}"/>
+              <TextBlock Text="Adds the 'FileConverter >' submenu directly to the primary Windows 11 context menu (first setup prompts once for Administrator certificate trust)."
+                         Foreground="{DynamicResource TextSecondaryBrush}" FontSize="13" Margin="0,3,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <TextBlock x:Name="ContextMenuStatusText"
+                     Foreground="{DynamicResource PrimaryBrush}" FontWeight="SemiBold" FontSize="12.5" Margin="0,10,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Conversion Behavior Card -->
+      <Border Style="{StaticResource CardBorderStyle}" Padding="20" Margin="0,0,0,8">
+        <StackPanel>
+          <TextBlock Text="Conversion Behavior" FontSize="16" FontWeight="SemiBold"
+                     Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+          <CheckBox x:Name="AutoOpenFolderCheckBox"
+                    Content="Automatically open the output folder after a conversion or PDF operation completes"
+                    FontSize="13.5" Checked="OnAutoOpenChanged" Unchecked="OnAutoOpenChanged"/>
+          <TextBlock x:Name="SettingsSavedHint"
+                     Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,12,0,0"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

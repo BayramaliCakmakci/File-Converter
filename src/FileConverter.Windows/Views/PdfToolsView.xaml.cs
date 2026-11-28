@@ -79,6 +79,24 @@ namespace FileConverter.Windows.Views
             _cancellation?.Cancel();
         }
 
+        public void AddMergePdfPaths(IEnumerable<string> paths)
+        {
+            int added = 0;
+            foreach (string path in paths)
+            {
+                if (File.Exists(path) && Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    MergeQueue.Add(new PdfQueueItem(path));
+                    added++;
+                }
+            }
+
+            if (added > 0)
+            {
+                PdfToolsStatusText.Text = $"{MergeQueue.Count} PDF(s) in merge queue.";
+            }
+        }
+
         private void OnMergeQueueChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             UpdateMergeHint();

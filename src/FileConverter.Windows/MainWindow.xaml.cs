@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using FileConverter.Core.Abstractions;
 using FileConverter.Core.Models;
@@ -13,6 +17,11 @@ namespace FileConverter.Windows
 {
     public partial class MainWindow : Window
     {
+        private static readonly HashSet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"
+        };
+
         private readonly bool _isReady;
 
         public MainWindow()
@@ -27,7 +36,8 @@ namespace FileConverter.Windows
                 new SkiaImageThumbnailService(),
                 platformServices,
                 new JsonAppSettingsService(platformServices),
-                new WpfThemeService())
+                new WpfThemeService(),
+                new WindowsContextMenuService())
         {
         }
 
@@ -37,7 +47,8 @@ namespace FileConverter.Windows
             IImageThumbnailService thumbnailService,
             IPlatformServices platformServices,
             IAppSettingsService settingsService,
-            IThemeService themeService)
+            IThemeService themeService,
+            IContextMenuService contextMenuService)
         {
             if (conversionService == null) throw new ArgumentNullException(nameof(conversionService));
             if (pdfOperationsService == null) throw new ArgumentNullException(nameof(pdfOperationsService));
@@ -45,6 +56,7 @@ namespace FileConverter.Windows
             if (platformServices == null) throw new ArgumentNullException(nameof(platformServices));
             if (settingsService == null) throw new ArgumentNullException(nameof(settingsService));
             if (themeService == null) throw new ArgumentNullException(nameof(themeService));
+            if (contextMenuService == null) throw new ArgumentNullException(nameof(contextMenuService));
 
             AppSettings settings = settingsService.Load();
             themeService.ApplyTheme(settings.IsDarkMode);
@@ -54,7 +66,7 @@ namespace FileConverter.Windows
             ConvertViewControl.Initialize(conversionService, platformServices, settings);
             ImagesToPdfViewControl.Initialize(pdfOperationsService, thumbnailService, platformServices, settings);
             PdfToolsViewControl.Initialize(pdfOperationsService, conversionService, platformServices, settings);
-            SettingsViewControl.Initialize(settingsService, themeService, platformServices, settings);
+            SettingsViewControl.Initialize(settingsService, themeService, platformServices, contextMenuService, settings);
 
             ConvertViewControl.BusyStateChanged += SetNavigationBusy;
             ImagesToPdfViewControl.BusyStateChanged += SetNavigationBusy;
@@ -64,6 +76,54 @@ namespace FileConverter.Windows
             SettingsViewControl.DefaultOutputDirectoryChanged += OnDefaultOutputDirectoryChanged;
 
             _isReady = true;
+        }
+
+        public async Task ApplyShellLaunchAsync(ShellLaunchRequest request)
+        {
+            if (request == null || !request.HasFiles)
+            {
+                return;
+            }
+
+            if (request.Action == ShellActionKind.PhotosToPdf)
+            {
+                NavImagesToPdf.IsChecked = true;
+                ShowView(ImagesToPdfViewControl);
+                await ImagesToPdfViewControl.AddPhotoPathsAsync(request.Files);
+                return;
+            }
+
+            if (request.Action == ShellActionKind.MergePdfs)
+            {
+                NavPdfTools.IsChecked = true;
+                ShowView(PdfToolsViewControl);
+                PdfToolsViewControl.AddMergePdfPaths(request.Files);
+                return;
+            }
+
+            bool allImages = request.Files.All(f => ImageExtensions.Contains(Path.GetExtension(f)));
+            bool allPdfs = request.Files.All(f => Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase));
+
+            if (allImages && request.Files.Count >= 2)
+            {
+                NavImagesToPdf.IsChecked = true;
+                ShowView(ImagesToPdfViewControl);
+                await ImagesToPdfViewControl.AddPhotoPathsAsync(request.Files);
+            }
+            else if (allPdfs)
+            {
+                ConvertViewControl.SetMode(ConverterViewMode.PdfToDocument);
+                NavPdfToDocument.IsChecked = true;
+                ShowView(ConvertViewControl);
+                ConvertViewControl.AddPaths(request.Files);
+            }
+            else
+            {
+                ConvertViewControl.SetMode(ConverterViewMode.DocumentToPdf);
+                NavDocumentToPdf.IsChecked = true;
+                ShowView(ConvertViewControl);
+                ConvertViewControl.AddPaths(request.Files);
+            }
         }
 
         private void NavigateToImagesToPdf()
@@ -110,6 +170,7 @@ namespace FileConverter.Windows
             }
             else if (NavSettings.IsChecked == true)
             {
+                SettingsViewControl.RefreshContextMenuStatus();
                 ShowView(SettingsViewControl);
             }
         }

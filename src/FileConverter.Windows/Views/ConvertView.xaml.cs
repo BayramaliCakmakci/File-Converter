@@ -264,7 +264,7 @@ namespace FileConverter.Windows.Views
             }
         }
 
-        private void AddPaths(IEnumerable<string> paths)
+        public void AddPaths(IEnumerable<string> paths)
         {
             if (_conversionService == null)
             {
