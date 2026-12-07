@@ -1,0 +1,38 @@
+
+name: Build and Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore FileConverter.sln -p:NuGetAudit=true -p:NuGetAuditMode=all
+
+      - name: Build solution
+        run: dotnet build FileConverter.sln --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test FileConverter.sln --configuration Release --no-build --verbosity normal
+
+      - name: Audit dependencies
+        run: dotnet list FileConverter.sln package --vulnerable --include-transitive
