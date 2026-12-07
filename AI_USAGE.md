@@ -1,6 +1,6 @@
-# AI-Assisted Development Log
+﻿# AI-Assisted Development Log
 
-## November 27, 2026 — Initial Windows version
+## Initial Windows version
 
 **Tool:** Codex in ChatGPT.
 
@@ -16,7 +16,7 @@
 
 **Verification:** Release build succeeded with .NET 10.0.401, with 0 errors and 0 warnings. Actual LibreOffice conversion and visual inspection of the UI had not yet been performed. LibreOffice was not found in standard installation locations. This record does not establish that all features were verified at runtime.
 
-## November 27, 2026 — Windows build and source code review
+## Windows build and source code review
 
 **Tool:** Codex in ChatGPT.
 
@@ -28,7 +28,7 @@
 
 **Open tasks:** Verify output, filename collision handling, and cancellation behavior with sample Word and PowerPoint documents. Persistent storage of the selected output directory and LibreOffice path, as well as PDF → Word support, had not yet been implemented.
 
-## November 27, 2026 — LibreOffice-free conversion and architecture review
+## LibreOffice-free conversion and architecture review
 
 **Tool:** Codex in ChatGPT.
 
@@ -42,7 +42,7 @@
 
 **Next small step:** Evaluate an ImageSharp upgrade together with compatibility and licensing requirements, then rerun the build and tests. Add a simple PPTX conversion test and document layout limitations in the README.
 
-## November 27, 2026 — ImageSharp security assessment, PPTX test, and concurrent output collision fix
+## ImageSharp security assessment, PPTX test, and concurrent output collision fix
 
 **Tool:** Google Antigravity.
 
@@ -60,7 +60,7 @@
 - Licensing/package decision for `SixLabors.ImageSharp`: upgrade to `3.2.1`/`4.1.4` using a free Six Labors Community Key, or evaluate an MIT-licensed alternative image and PDF engine.
 - WPF image target format selection, `DocumentConverterRegistry` priority/override behavior, persistent settings, and visual WPF inspection with actual documents were left as separate development tasks.
 
-## November 27, 2026 — Migration to entirely free MIT-licensed packages (`PDFsharp 6.2.4` + `SkiaSharp 4.158.0`)
+## Migration to entirely free MIT-licensed packages (`PDFsharp 6.2.4` + `SkiaSharp 4.158.0`)
 
 **Tool:** Google Antigravity.
 
@@ -82,7 +82,7 @@
 - The `SkiaSharp.NativeAssets.Linux.NoDependencies` package will need to be added when moving to Linux/Ubuntu distribution (Windows and macOS native libraries are included with `SkiaSharp`).
 - WPF image target format selection, `DocumentConverterRegistry` priority/override behavior, persistent settings, and visual WPF inspection with actual documents were left as separate development tasks.
 
-## November 27, 2026 — Coordinate-based PPTX rendering engine improvements
+## Coordinate-based PPTX rendering engine improvements
 
 **Tool:** Google Antigravity.
 
@@ -103,7 +103,7 @@
 - The user should visually inspect the updated output using the same actual `.pptx` file.
 - Complex custom vector shapes (freeform `custGeom`), 3D effects, shadows, and WMF/EMF/SVG vector images may remain limited in pure OpenXML rendering. If exact PowerPoint fidelity is needed, an optional high-fidelity `IDocumentConverter` strategy could be added in the future.
 
-## November 27, 2026 — Modern WPF interface (steps 1–2) and application icon (`app.ico`)
+## Modern WPF interface (steps 1–2) and application icon (`app.ico`)
 
 **Tool:** Google Antigravity.
 
@@ -121,7 +121,7 @@
 
 **Next UI steps (retained for later):** Rich file-list rows (file type badge, size, colored status label, per-row remove/open actions, and empty-state view), progress bar (`ProgressBar`), and an optional Light/Dark theme switch.
 
-## November 27, 2026 — Sidebar tabs, Light/Dark themes, and persistent Settings screen
+## Sidebar tabs, Light/Dark themes, and persistent Settings screen
 
 **Tool:** Google Antigravity.
 
@@ -137,7 +137,7 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release) → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **13/13 tests passed** (1.00 s).
 
-## November 27, 2026 — Rich file-list rows, empty-state view, and progress bar
+## Rich file-list rows, empty-state view, and progress bar
 
 **Tool:** Google Antigravity.
 
@@ -153,7 +153,7 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release) → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **13/13 tests passed** (1.07 s).
 
-## November 27, 2026 — WPF UI layer SOLID improvements (SRP & DIP refactoring)
+## WPF UI layer SOLID improvements (SRP & DIP refactoring)
 
 **Tool:** Google Antigravity.
 
@@ -170,7 +170,7 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release) → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **13/13 tests passed** (1.36 s).
 
-## November 27, 2026 — Review of the current Windows version
+## Review of the current Windows version
 
 **Tool:** Codex in ChatGPT.
 
@@ -178,7 +178,7 @@
 
 **Verification:** The Release build completed with 0 errors and 0 warnings. All 13 Core tests passed in Release configuration. The attempt to open the Windows window timed out. The UI finding is based on source code inspection.
 
-## November 27, 2026 — Expanded PDF tools, PDF → TXT/DOCX, DOCX improvements, Decorator logging, and cross-platform CLI
+## Expanded PDF tools, PDF → TXT/DOCX, DOCX improvements, Decorator logging, and cross-platform CLI
 
 **Tool:** Google Antigravity.
 
@@ -200,7 +200,7 @@
 - `dotnet run --project src/FileConverter.Cli --no-build -- formats` → Platform, directories, and supported formats verified.
 - `dotnet list FileConverter.sln package --vulnerable --include-transitive` → **0 vulnerabilities across all 4 projects**.
 
-## November 27, 2026 — Editable Photo → Single PDF gallery with previews
+## Editable Photo → Single PDF gallery with previews
 
 **Tool:** Google Antigravity.
 
@@ -217,7 +217,7 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release, 4 projects) → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **21/21 tests passed** (1.96 s).
 
-## November 27, 2026 — Photo → PDF drag-and-drop card reordering and name/date sorting
+## Photo → PDF drag-and-drop card reordering and name/date sorting
 
 **Tool:** Google Antigravity.
 
@@ -232,7 +232,7 @@
 - `dotnet build FileConverter.sln -c Release --no-restore` (Release, 4 projects) → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --no-build --verbosity normal` → **21/21 tests passed** (1.53 s).
 
-## November 27, 2026 — Follow-up review of the photo gallery, PDF tools, and CLI
+## Follow-up review of the photo gallery, PDF tools, and CLI
 
 **Tool:** Codex in ChatGPT.
 
@@ -240,9 +240,9 @@
 
 **Findings:** `dist` contains an outdated package. The CLI output does not include `libSkiaSharp.so` for Linux. The CLI silently ignores unknown options such as `--too`. The README gives the impression that BMP and GIF are supported as output formats. The target format can be changed in WPF while image conversion is running.
 
-## November 27, 2026 — Addressing review findings (DOCX page breaks, CLI flag validation, Linux SkiaSharp, and package refresh)
+## Addressing review findings (DOCX page breaks, CLI flag validation, Linux SkiaSharp, and package refresh)
 
-**Tool:** Google Antigravity.
+**Tool:**   Google Antigravity.
 
 **User direction:** Address the five findings identified during the review.
 
@@ -258,7 +258,7 @@
 - `dotnet test FileConverter.sln --verbosity normal` → **23/23 tests passed**.
 - `dotnet list FileConverter.sln package --vulnerable --include-transitive` → **0 vulnerabilities**.
 
-## November 27, 2026 — PDF → Document tool with selectable target formats (`DOCX` / `PPTX` / `MD` / `TXT`)
+## PDF → Document tool with selectable target formats (`DOCX` / `PPTX` / `MD` / `TXT`)
 
 **Tool:** Google Antigravity.
 
@@ -272,3 +272,4 @@
 **Verification:**
 - `dotnet build FileConverter.sln -c Release --no-restore` → **0 errors, 0 warnings**.
 - `dotnet test FileConverter.sln --verbosity normal` → **25/25 tests passed**.
+
