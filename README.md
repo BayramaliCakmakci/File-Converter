@@ -1,5 +1,11 @@
 # FileConverter (.NET 10)
 
+[![Build and Test](https://github.com/BayramaliCakmakci/File-Converter/actions/workflows/ci.yml/badge.svg)](https://github.com/BayramaliCakmakci/File-Converter/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)
+![Language](https://img.shields.io/badge/Language-C%23-239120)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D4)
+
 A privacy-first, local document and image conversion suite written in C# (.NET 10). All conversions and PDF operations run entirely on your machine using open-source .NET libraries — **no external Office/LibreOffice installation and no cloud uploads required**.
 
 ## Features
